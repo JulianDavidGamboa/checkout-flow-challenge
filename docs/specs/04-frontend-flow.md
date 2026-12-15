@@ -1,0 +1,22 @@
+# 04 — Frontend flow
+
+| Step | Screen | Redux `step` | Recoverable on refresh |
+|------|--------|--------------|------------------------|
+| 1 | Product page (list + stock) | `PRODUCT` | yes (refetch) |
+| 2 | Card + delivery modal | `CARD_DELIVERY` | delivery form yes; card fields NO (re-enter) |
+| 3 | Summary backdrop (amounts + Pay) | `SUMMARY` | yes (transactionId or draft + card token if still valid) |
+| 4 | Final status (approved/declined/error) | `RESULT` | yes (`GET /transactions/:id`) |
+| 5 | Redirect to product page, stock refreshed | `PRODUCT` | yes |
+
+## Behaviors
+
+- Card form: live Luhn validation, brand detection (VISA `4`, MasterCard `51-55`/`2221-2720`) with logo, expiry MM/YY not past, CVC 3 digits, holder required, inline errors, input masks. Disable Pay while invalid.
+- Pay click: dispatch thunk → `POST /transactions` → tokenize card with provider public key → `POST /transactions/:id/pay` → show loading state, then RESULT.
+- Double-click safe: button disabled while `status === 'loading'`.
+- Persist with redux-persist (whitelist: `checkout.step`, `checkout.delivery`, `checkout.transactionId`). Blacklist anything card-related.
+- Mobile first at 375×667; modal and backdrop scroll internally, never exceed viewport. Images lazy-loaded, sized, compressed.
+- Accessibility: focus trap in modal, labels, `aria-live` for result.
+
+## Sandbox test cards (verify in provider docs before relying)
+
+Approved: `4242 4242 4242 4242`. Declined: `4111 1111 1111 1111`. Any future expiry, any 3-digit CVC.

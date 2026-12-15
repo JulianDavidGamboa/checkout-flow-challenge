@@ -1,0 +1,23 @@
+# 03 — Data model (PostgreSQL)
+
+```
+products      id uuid PK, name, description, image_url, price_cents int, stock int CHECK(stock >= 0), created_at
+customers     id uuid PK, full_name, email UNIQUE, phone, created_at
+transactions  id uuid PK, reference UNIQUE, product_id FK, customer_id FK, quantity int,
+              product_amount_cents, base_fee_cents, delivery_fee_cents, total_cents,
+              currency char(3) default 'COP', status enum(PENDING, APPROVED, DECLINED, ERROR),
+              provider_transaction_id NULL, provider_status NULL, failure_reason NULL,
+              created_at, updated_at
+deliveries    id uuid PK, transaction_id FK UNIQUE, customer_id FK, product_id FK, quantity,
+              address, city, region, notes, status enum(ASSIGNED), created_at
+```
+
+Relations: customer 1—N transactions; product 1—N transactions; transaction 1—0..1 delivery.
+
+Rules:
+- Never store PAN, CVC, expiry, or the card token. Only provider transaction id + status.
+- `delivery` is created only for APPROVED transactions (R8).
+- Seed: 4-6 dummy products with varied stock (include one with stock 1 and one with 0 for edge cases).
+- Stock update is a single conditional statement inside the same DB transaction as the status update.
+
+The final README must include an ER diagram (mermaid) of this model.

@@ -1,0 +1,9 @@
+// Models are added in T1.2 (products) and T1.3 (customers, transactions, deliveries).
+generator client {
+  provider = "prisma-client"
+  output   = "../src/infrastructure/prisma/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}

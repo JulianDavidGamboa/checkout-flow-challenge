@@ -1,0 +1,16 @@
+{
+  "name": "checkout-flow-challenge",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Card payment checkout: React + NestJS monorepo",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

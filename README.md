@@ -33,7 +33,31 @@ docs/specs/ Requirements, architecture, API contract, data model, roadmap
 
 ## Getting started
 
-_TBD — added with the backend and frontend scaffolds._
+### Backend
+
+Requirements: Node 20+, Docker.
+
+```bash
+docker compose up -d db          # PostgreSQL 16 on localhost:5432
+cd backend
+npm install
+# Create backend/.env with the variables below
+npm run start:dev                # http://localhost:3000/api/v1/health
+npm run test:cov                 # unit tests + coverage (threshold: 80%)
+```
+
+| Variable       | Example                                                  | Notes                           |
+| -------------- | -------------------------------------------------------- | ------------------------------- |
+| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/checkout` | required                        |
+| `CORS_ORIGINS` | `http://localhost:5173`                                  | comma separated, required       |
+| `PORT`         | `3000`                                                   | optional                        |
+| `NODE_ENV`     | `development`                                            | `development\|test\|production` |
+
+The API refuses to start if the environment is invalid.
+
+### Frontend
+
+_TBD — added with the frontend scaffold._
 
 ## Data model
 

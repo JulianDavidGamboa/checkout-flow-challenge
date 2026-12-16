@@ -57,7 +57,17 @@ The API refuses to start if the environment is invalid.
 
 ### Frontend
 
-_TBD — added with the frontend scaffold._
+```bash
+cd frontend
+npm install
+# Optional frontend/.env: VITE_API_URL, VITE_PAYMENT_API_URL, VITE_PAYMENT_PUBLIC_KEY
+npm run dev                      # http://localhost:5173
+npm run test:cov                 # Jest + Testing Library (threshold: 80%)
+npm run build
+```
+
+Checkout progress (step, delivery draft, transaction id) is persisted with `redux-persist` through an
+explicit whitelist, so a refresh restores it. Card data is never stored.
 
 ## Data model
 

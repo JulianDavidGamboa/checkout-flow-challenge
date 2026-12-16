@@ -23,18 +23,18 @@ npm advisory, add its GHSA id to `ACCEPTED` in the script).
 
 Read `git diff origin/main...HEAD` and answer each question only for what the diff touches. Skip categories it does not.
 
-| Id  | Ask about the diff                                                                                                          |
-| --- | --------------------------------------------------------------------------------------------------------------------------- |
+| Id  | Ask about the diff                                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A01 | Does a new or changed endpoint let a caller read or change data that is not theirs? (IDOR, unauthenticated writes, overwrite by a known key such as an email) |
-| A02 | Is sensitive data (card, token, PII) stored, logged, cached, put in a URL or sent over plain HTTP? Any new crypto comparison not constant-time? |
-| A03 | Is user input concatenated into SQL, shell, HTML or a URL? New `dangerouslySetInnerHTML`, `eval`, raw queries, unvalidated redirects or `href`s? |
-| A04 | Is there a new flow that can be abused at scale or out of order (double submit, race, no limit, trust in a client-computed amount)? |
-| A05 | New header, CORS, debug route, verbose error, default credential, or setting that is open by default?                      |
-| A06 | New or upgraded dependency: maintained, needed, known advisory (`npm audit`)? Lockfile updated?                             |
-| A07 | New credential, session, token or signature path: verified server-side, expiring, replay-safe?                              |
-| A08 | Anything trusted without integrity checks (webhook, CI step, downloaded script, unsigned artifact)?                          |
-| A09 | Are security-relevant failures (401/403/422 spikes, bad signatures) visible in logs without leaking the payload?            |
-| A10 | Does the server fetch a URL that a client influences (SSRF)? Is a host or path built from request data?                    |
+| A02 | Is sensitive data (card, token, PII) stored, logged, cached, put in a URL or sent over plain HTTP? Any new crypto comparison not constant-time?               |
+| A03 | Is user input concatenated into SQL, shell, HTML or a URL? New `dangerouslySetInnerHTML`, `eval`, raw queries, unvalidated redirects or `href`s?              |
+| A04 | Is there a new flow that can be abused at scale or out of order (double submit, race, no limit, trust in a client-computed amount)?                           |
+| A05 | New header, CORS, debug route, verbose error, default credential, or setting that is open by default?                                                         |
+| A06 | New or upgraded dependency: maintained, needed, known advisory (`npm audit`)? Lockfile updated?                                                               |
+| A07 | New credential, session, token or signature path: verified server-side, expiring, replay-safe?                                                                |
+| A08 | Anything trusted without integrity checks (webhook, CI step, downloaded script, unsigned artifact)?                                                           |
+| A09 | Are security-relevant failures (401/403/422 spikes, bad signatures) visible in logs without leaking the payload?                                              |
+| A10 | Does the server fetch a URL that a client influences (SSRF)? Is a host or path built from request data?                                                       |
 
 Project-specific musts (from `CLAUDE.md`): card PAN/CVC/expiry never reach the backend, logs, DB, localStorage or Redux;
 secrets only through env vars; no provider brand name anywhere in the repository.

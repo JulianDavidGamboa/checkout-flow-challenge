@@ -23,7 +23,8 @@
     "postinstall": "prisma generate",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed:prod": "node dist/infrastructure/prisma/seed.js",
-    "smoke:payment": "node dist/infrastructure/payment/sandbox-smoke.js"
+    "smoke:payment": "node dist/infrastructure/payment/sandbox-smoke.js",
+    "test:int": "NODE_OPTIONS=--experimental-vm-modules jest --config test/integration/jest-integration.json --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

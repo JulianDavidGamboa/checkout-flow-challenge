@@ -45,7 +45,7 @@ infra/     IaC (Terraform or CDK) for AWS
 ## Commands (fill as scaffolded)
 
 ```
-backend:  npm run start:dev | test | test:cov | lint
+backend:  npm run start:dev | test | test:cov | test:int (needs Postgres) | lint
 frontend: npm run dev | test | test:cov | lint | build
 ```
 

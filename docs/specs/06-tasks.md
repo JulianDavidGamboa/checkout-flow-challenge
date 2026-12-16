@@ -14,7 +14,7 @@ Each task = one feature branch + PR. Tick only after `/verify-task` passes. Spec
 - [x] T1.4 `feat/payment-gateway` — provider adapter (acceptance token, charge, poll), signature, fake for tests. (R7, R14)
 - [x] T1.5 `feat/pay-transaction` — pay use case: idempotent, finalize (update tx, create delivery, atomic stock). (R8, R15)
 - [x] T1.6 `feat/webhook-and-hardening` — webhook verify, rate limit, error mapping, Swagger. (R16, R22)
-- [ ] T1.7 `test/backend-coverage` — reach > 80 % and record numbers. (R20)
+- [x] T1.7 `test/backend-coverage` — reach > 80 % and record numbers. (R20)
 
 ## Phase 2 — Frontend
 - [ ] T2.1 `feat/product-page` — list, stock, responsive grid, lazy images. (R1, R21)

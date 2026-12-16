@@ -34,7 +34,7 @@ Where to verify each point of the evaluation rubric, in a couple of minutes. Sta
 | Full checkout onboarding            | Done        | Product → card & delivery (modal) → summary (backdrop) → result → product with updated stock. Card validation (Luhn, expiry, CVC), Visa/Mastercard logo detection, fees computed server-side. Frontend tests drive each screen.                                                                                                                   |
 | API working correctly               | Done        | 9 endpoints with DTO validation and correct status codes (table below), idempotent payment, webhook signature check. Swagger at `/docs`. `backend/test/integration` proves the SQL guarantees against a real PostgreSQL.                                                                                                                          |
 | Unit tests above 80 % coverage      | Done        | Backend 98.40 % / frontend 98.55 % statements (see _Test coverage_). Jest enforces the 80 % threshold on every metric.                                                                                                                                                                                                                            |
-| App and API deployed in the cloud   | **Pending** | Docker images (see _Docker_) and the AWS infrastructure as code (`infra/`, see its README) are done; the CI/CD pipeline (`.github/workflows`) is done. The live URLs are filled in after the first deployment. The live demo links above are filled in when they land.                                                                            |
+| App and API deployed in the cloud   | **Pending** | Docker images (see _Docker_) and the AWS infrastructure as code (`infra/`, see its README) are done; the CI/CD pipeline (see _Continuous integration and delivery_) is done and green. Only the live URLs are missing: they need the first `terraform apply` with real AWS credentials.                                                           |
 | Resilience on refresh               | Done        | Step, delivery draft and transaction id survive a refresh (`redux-persist` whitelist). A refresh on the result step re-reads the transaction from the API. Card data is never persisted.                                                                                                                                                          |
 | OWASP, security headers (bonus)     | Partial     | Reviewed against the Top 10 (_Security review_), 3 findings fixed, checked on every push. `helmet`, CORS allowlist, rate limiting, DTO whitelist with `forbidNonWhitelisted`, secrets only in env, card data never reaches the backend. HTTPS, HSTS and CSP for the static site are defined in `infra/frontend.tf` and take effect once deployed. |
 | Responsive (bonus)                  | Partial     | Mobile first, flexbox and grid, verified at 375×667 and 1440×900. Cross-browser testing is not done yet.                                                                                                                                                                                                                                          |
@@ -58,9 +58,16 @@ Payments need the provider sandbox keys in `backend/.env` (see the variable tabl
 
 ## Live demo
 
-- App: _TBD_
-- API: _TBD_
-- API docs (Swagger): _TBD_
+| What               | URL                                      |
+| ------------------ | ---------------------------------------- |
+| App                | _TBD: filled after the first deployment_ |
+| API                | _TBD_ (same host, under `/api/v1`)       |
+| API docs (Swagger) | _TBD_ (same host, under `/docs`)         |
+
+**Status:** the infrastructure code (`infra/`) and the pipeline (`.github/workflows`) are finished and validated, but
+nothing has been applied to an AWS account yet, so there is no public URL. The first `terraform apply` prints
+`site_url`; one host serves the app, the API and Swagger. Steps and costs are in [`infra/README.md`](infra/README.md).
+Until then, [Run it in five minutes](#run-it-in-five-minutes) starts the whole stack locally.
 
 ## Tech stack
 
@@ -283,6 +290,22 @@ checks every screen in both languages. The app has no audio, video or voice inpu
 }
 ```
 
+## Continuous integration and delivery
+
+Every pull request runs `.github/workflows/ci.yml`; a green run is required to trust a merge.
+
+| Job         | What it proves                                                                                        |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| `backend`   | ESLint, unit tests with an 80 % coverage gate, integration tests on a real Postgres, production build |
+| `frontend`  | oxlint, unit tests with an 80 % coverage gate, production build                                       |
+| `format`    | Prettier over the whole repository                                                                    |
+| `security`  | `scripts/owasp-check.sh`: guardrails plus the dependency audit                                        |
+| `docker`    | Both container images build                                                                           |
+| `terraform` | `fmt` and `validate` on `infra/`                                                                      |
+
+Coverage reports are attached to each run as artifacts. After CI passes on `main`, `deploy.yml` ships the API image,
+runs the release on the instance and publishes the SPA, authenticating to AWS through OpenID Connect (no stored keys).
+
 ## Security review (OWASP Top 10)
 
 The code was reviewed against the OWASP Top 10 (2021), category by category, with `npm audit`, targeted searches for
@@ -304,7 +327,7 @@ dangerous sinks and secrets, and a runtime check of the built API. Full report: 
 | A05 | Security misconfiguration         | Partial | `helmet`, CORS allowlist, validated env. SPA headers (CSP/HSTS) are set in the image and in `infra/` |
 | A06 | Vulnerable components             | Partial | `npm audit` on every push; one documented accepted advisory (Prisma CLI, build-time)                 |
 | A07 | Identification and authentication | Partial | Signed webhooks; no accounts by design                                                               |
-| A08 | Software and data integrity       | Partial | Lockfiles, signed events; CI gate is roadmap T3.3                                                    |
+| A08 | Software and data integrity       | Partial | Lockfiles, signed events, CI gate on every pull request                                              |
 | A09 | Logging and monitoring            | Pass    | JSON logs with request id, no PII, secrets redacted                                                  |
 | A10 | Server-side request forgery       | Pass    | Outbound calls only to the configured provider URL                                                   |
 

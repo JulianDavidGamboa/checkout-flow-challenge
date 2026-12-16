@@ -40,8 +40,10 @@ Requirements: Node 20+, Docker.
 ```bash
 docker compose up -d db          # PostgreSQL 16 on localhost:5432
 cd backend
-npm install
+npm install                      # also generates the Prisma client
 # Create backend/.env with the variables below
+npm run db:migrate               # apply migrations
+npm run db:seed                  # seed dummy products (idempotent)
 npm run start:dev                # http://localhost:3000/api/v1/health
 npm run test:cov                 # unit tests + coverage (threshold: 80%)
 ```
@@ -75,7 +77,13 @@ _TBD — ER diagram added with the schema task._
 
 ## API
 
-_TBD — Swagger link added with the API hardening task._
+Base path `/api/v1`. Swagger link is added with the API hardening task.
+
+| Method | Path            | Description                          |
+| ------ | --------------- | ------------------------------------ |
+| GET    | `/health`       | Liveness                             |
+| GET    | `/products`     | List products with stock             |
+| GET    | `/products/:id` | Product detail (404 / 400 on bad id) |
 
 ## Test coverage
 

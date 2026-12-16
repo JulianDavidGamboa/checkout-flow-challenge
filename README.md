@@ -4,7 +4,40 @@ Card-payment checkout in 5 steps: product → card & delivery → summary → re
 React + Redux frontend, NestJS (hexagonal, ROP) backend, PostgreSQL. Payments run against the
 provider's sandbox only.
 
-> Work in progress. Sections below are filled in as each roadmap task lands.
+> Work in progress: the deployment tasks (Docker, AWS, CI) are still open. See the checklist right below.
+
+## Evaluation checklist
+
+Where to verify each point of the evaluation rubric, in a couple of minutes. Status is stated honestly: items marked
+**Pending** are scheduled in `docs/specs/06-tasks.md` and not done yet.
+
+| Rubric item                         | Status      | Evidence and how to verify                                                                                                                                                                                                                       |
+| ----------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| README                              | Done        | This file: setup, env vars, API table, Swagger, data model, coverage, security notes.                                                                                                                                                            |
+| Images and no out-of-bounds UI      | Done        | Fixed-ratio image frames reserve space (no layout shift), `width`/`height` set, first picture loaded eagerly, the rest lazy, initials fallback if a picture fails. Checked at 375×667 with no horizontal overflow.                               |
+| Full checkout onboarding            | Done        | Product → card & delivery (modal) → summary (backdrop) → result → product with updated stock. Card validation (Luhn, expiry, CVC), Visa/Mastercard logo detection, fees computed server-side. Frontend tests drive each screen.                  |
+| API working correctly               | Done        | 9 endpoints with DTO validation and correct status codes (table below), idempotent payment, webhook signature check. Swagger at `/docs`. `backend/test/integration` proves the SQL guarantees against a real PostgreSQL.                         |
+| Unit tests above 80 % coverage      | Done        | Backend 98.40 % / frontend 98.55 % statements (see _Test coverage_). Jest enforces the 80 % threshold on every metric.                                                                                                                           |
+| App and API deployed in the cloud   | **Pending** | Docker, AWS infrastructure as code and CI are roadmap tasks T3.1–T3.3. The live demo links above are filled in when they land.                                                                                                                   |
+| Resilience on refresh               | Done        | Step, delivery draft and transaction id survive a refresh (`redux-persist` whitelist). A refresh on the result step re-reads the transaction from the API. Card data is never persisted.                                                         |
+| OWASP, security headers (bonus)     | Partial     | `helmet`, CORS allowlist, rate limiting, DTO whitelist with `forbidNonWhitelisted`, secrets only in env, card data never reaches the backend. HTTPS and CSP/HSTS for the static site arrive with the AWS deployment (pending).                   |
+| Responsive (bonus)                  | Partial     | Mobile first, flexbox and grid, verified at 375×667 and 1440×900. Cross-browser testing is not done yet.                                                                                                                                         |
+| CSS skills (bonus)                  | Done        | Plain CSS with design tokens, grid/flex layout, `aspect-ratio`, `inert`, `prefers-reduced-motion`, dark hero and light storefront. No CSS framework.                                                                                             |
+| Clean code (bonus)                  | Done        | TypeScript strict, lint and prettier clean, small files named by role (`*.use-case.ts`, `*.port.ts`, `*.adapter.ts`, `*.controller.ts`, `*.dto.ts`).                                                                                             |
+| Hexagonal, ports & adapters (bonus) | Done        | `backend/src/{domain,application,infrastructure,presentation}`. `domain/` and `application/` import no Nest or ORM code. Ports in `application/ports`, adapters (Prisma, payment provider) in `infrastructure`. Controllers only translate HTTP. |
+| ROP (bonus)                         | Done        | Every use case returns `Result<T, E>` (`backend/src/domain/shared/result.ts`) and chains steps without throwing; controllers map the error to an HTTP status.                                                                                    |
+| Accessibility and two languages     | Done        | English and Spanish switcher; WCAG 2.2 AA work audited with `jest-axe` and Lighthouse (Accessibility 96 before the badge contrast fix). See _Languages and accessibility_ for the manual checks.                                                 |
+
+### Run it in five minutes
+
+```bash
+docker compose up -d db
+cd backend && npm install && npm run db:migrate && npm run db:seed && npm run start:dev   # API + /docs
+cd frontend && npm install && npm run dev                                                    # http://localhost:5173
+cd backend && npm run test:cov && cd ../frontend && npm run test:cov                         # coverage tables
+```
+
+Payments need the provider sandbox keys in `backend/.env` (see the variable table below).
 
 ## Live demo
 
@@ -106,7 +139,57 @@ explicit whitelist, so a refresh restores it. Card data is never stored.
 
 ## Data model
 
-_TBD — ER diagram added with the schema task._
+```mermaid
+erDiagram
+    CUSTOMERS ||--o{ TRANSACTIONS : places
+    PRODUCTS ||--o{ TRANSACTIONS : "is bought in"
+    TRANSACTIONS ||--o| DELIVERIES : "creates when APPROVED"
+    CUSTOMERS ||--o{ DELIVERIES : receives
+    PRODUCTS ||--o{ DELIVERIES : "is delivered in"
+
+    PRODUCTS {
+        uuid id PK
+        string name
+        string description
+        string image_url
+        int price_cents
+        int stock "CHECK stock >= 0"
+    }
+    CUSTOMERS {
+        uuid id PK
+        string full_name
+        string email UK
+        string phone
+    }
+    TRANSACTIONS {
+        uuid id PK
+        string reference UK
+        uuid product_id FK
+        uuid customer_id FK
+        int quantity
+        int product_amount_cents
+        int base_fee_cents
+        int delivery_fee_cents
+        int total_cents "CHECK = product + fees"
+        enum status "PENDING APPROVED DECLINED ERROR"
+        string provider_transaction_id
+        timestamp payment_started_at "single-charge claim"
+    }
+    DELIVERIES {
+        uuid id PK
+        uuid transaction_id FK, UK
+        uuid customer_id FK
+        uuid product_id FK
+        string address
+        string city
+        enum status "ASSIGNED"
+    }
+```
+
+Design notes: money is stored as integer minor units (COP cents); card number, CVC, expiry and the card token are never
+stored, only the provider transaction id and status; approving a payment is one database transaction (status, a
+conditional `stock = stock - n WHERE stock >= n`, and the delivery row), so stock can never go negative. Full column list
+in `docs/specs/03-data-model.md`; migrations in `backend/prisma/migrations`.
 
 ## API
 

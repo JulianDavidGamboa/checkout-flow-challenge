@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: deploy
@@ -24,6 +23,9 @@ jobs:
       (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
     env:
       AWS_REGION: ${{ vars.AWS_REGION }}
     steps:
@@ -37,22 +39,29 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
 
       - name: Build and push the API image
-        id: ecr
+        env:
+          REGISTRY: ${{ vars.ECR_REPOSITORY }}
+          IMAGE_TAG: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
-          registry="${{ vars.ECR_REPOSITORY }}"
-          aws ecr get-login-password | docker login --username AWS --password-stdin "${registry%%/*}"
-          docker build -t "$registry:latest" -t "$registry:${GITHUB_SHA}" backend
-          docker push "$registry:latest"
-          docker push "$registry:${GITHUB_SHA}"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${REGISTRY%%/*}"
+          docker build -t "$REGISTRY:latest" -t "$REGISTRY:$IMAGE_TAG" backend
+          docker push "$REGISTRY:latest"
+          docker push "$REGISTRY:$IMAGE_TAG"
 
       - name: Release the API (migrate, seed, restart) through SSM
+        env:
+          INSTANCE_ID: ${{ vars.API_INSTANCE_ID }}
         run: |
           id=$(aws ssm send-command \
-            --instance-ids "${{ vars.API_INSTANCE_ID }}" \
+            --instance-ids "$INSTANCE_ID" \
             --document-name AWS-RunShellScript \
             --parameters 'commands=["/opt/checkout/release.sh"]' \
             --query Command.CommandId --output text)
-          aws ssm wait command-executed --command-id "$id" --instance-id "${{ vars.API_INSTANCE_ID }}"
+          aws ssm wait command-executed --command-id "$id" --instance-id "$INSTANCE_ID" || true
+          result=$(aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE_ID" \
+            --query '{status:Status,out:StandardOutputContent,err:StandardErrorContent}' --output json)
+          echo "$result"
+          [ "$(echo "$result" | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])')" = "Success" ]
 
       - uses: actions/setup-node@v4
         with:

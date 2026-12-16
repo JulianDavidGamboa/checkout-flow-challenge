@@ -1,3 +1,23 @@
+/* Tokens: cool grey ground, cobalt accent. Red is kept for errors only, never for the brand. */
+:root {
+  --bg: #eef0f3;
+  --surface: #e2e5ea;
+  --card: #ffffff;
+  --ink: #0b0c0e;
+  --muted: #545a66;
+  --line: #d5d9e0;
+  --accent: #1f2de6;
+  --accent-strong: #1722bd;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow-lift: 0 10px 28px rgb(11 12 14 / 0.09);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --font:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
 *,
 *::before,
 *::after {
@@ -11,20 +31,142 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: var(--font);
+  font-size: 1rem;
   line-height: 1.5;
-  color: #1f2328;
-  background: #fff;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
 
-.app {
-  width: 100%;
-  max-width: 480px;
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* One content width, equal edges on both sides at every viewport. */
+.wrap {
+  width: min(100% - 2rem, 72rem);
   margin-inline: auto;
-  padding: 1rem;
+  padding-block: 1.5rem 3rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.hero {
+  padding-block: 1.25rem 1.75rem;
+  max-width: 40rem;
+}
+
+.hero__title {
+  font-size: clamp(2rem, 1.2rem + 4vw, 3.25rem);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.hero__lead {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+
+/* The hero enters once on load. */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-enter] {
+  animation: enter 480ms var(--ease) both;
+}
+
+/* One button family: 44px tall targets, a step on hover, a press on click. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--surface);
+  transition:
+    background-color 140ms var(--ease),
+    transform 140ms var(--ease),
+    border-color 140ms var(--ease);
+}
+
+.btn--inline {
+  width: auto;
+  margin-top: 1.25rem;
+}
+
+.btn--primary {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.btn--secondary {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+@media (hover: hover) {
+  .btn--primary:hover {
+    background: var(--accent-strong);
+  }
+
+  .btn--secondary:hover {
+    border-color: var(--ink);
+  }
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

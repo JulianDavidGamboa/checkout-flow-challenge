@@ -3,10 +3,12 @@ import { Test } from '@nestjs/testing';
 import type { Server } from 'http';
 import request from 'supertest';
 import { CUSTOMER_REPOSITORY } from '../../../application/ports/customer.repository';
+import { PAYMENT_GATEWAY } from '../../../application/ports/payment-gateway';
 import { PRODUCT_REPOSITORY } from '../../../application/ports/product.repository';
 import { REFERENCE_GENERATOR } from '../../../application/ports/reference-generator';
 import { TRANSACTION_REPOSITORY } from '../../../application/ports/transaction.repository';
 import { PRICING_CONFIG } from '../../../application/shared/pricing-config';
+import { PAYMENT_SETTINGS } from '../../../application/use-cases/pay-transaction.use-case';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import {
   InMemoryProductRepository,
@@ -19,6 +21,7 @@ import {
   InMemoryTransactionRepository,
   PRICING,
 } from '../../../test-support/transaction.fixtures';
+import { FakePaymentGateway } from '../../../test-support/fake-payment.gateway';
 import { configureApp } from '../configure-app';
 import { TransactionsModule } from './transactions.module';
 
@@ -63,6 +66,10 @@ describe('Transactions & customers (HTTP)', () => {
       .useValue(new FixedReferenceGenerator())
       .overrideProvider(PRICING_CONFIG)
       .useValue(PRICING)
+      .overrideProvider(PAYMENT_GATEWAY)
+      .useValue(new FakePaymentGateway())
+      .overrideProvider(PAYMENT_SETTINGS)
+      .useValue({ poll: { attempts: 1, intervalMs: 0 }, claimTtlMs: 60000 })
       .compile();
     app = moduleRef.createNestApplication();
     configureApp(app, []);

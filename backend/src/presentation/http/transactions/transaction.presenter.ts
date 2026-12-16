@@ -32,3 +32,16 @@ export const presentTransaction = (tx: Transaction): TransactionResponse => ({
   },
   createdAt: tx.createdAt.toISOString(),
 });
+
+export interface PaymentResponse extends TransactionResponse {
+  /** Set only for APPROVED payments. */
+  deliveryId: string | null;
+}
+
+export const presentPayment = (outcome: {
+  transaction: Transaction;
+  deliveryId: string | null;
+}): PaymentResponse => ({
+  ...presentTransaction(outcome.transaction),
+  deliveryId: outcome.deliveryId,
+});

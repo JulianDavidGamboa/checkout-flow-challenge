@@ -19,6 +19,7 @@ model Product {
   createdAt   DateTime @default(now()) @map("created_at")
 
   transactions Transaction[]
+  deliveries   Delivery[]
 
   @@map("products")
 }
@@ -30,6 +31,7 @@ model Customer {
   phone        String
   createdAt    DateTime      @default(now()) @map("created_at")
   transactions Transaction[]
+  deliveries   Delivery[]
 
   @@map("customers")
 }
@@ -61,12 +63,39 @@ model Transaction {
   deliveryRegion        String            @map("delivery_region")
   deliveryNotes         String            @default("") @map("delivery_notes")
   createdAt             DateTime          @default(now()) @map("created_at")
+  paymentStartedAt      DateTime?         @map("payment_started_at")
   updatedAt             DateTime          @updatedAt @map("updated_at")
 
-  product  Product  @relation(fields: [productId], references: [id])
-  customer Customer @relation(fields: [customerId], references: [id])
+  product  Product   @relation(fields: [productId], references: [id])
+  customer Customer  @relation(fields: [customerId], references: [id])
+  delivery Delivery?
 
   @@index([status])
   @@index([customerId])
   @@map("transactions")
+}
+
+enum DeliveryStatus {
+  ASSIGNED
+}
+
+/// Created only when a transaction is APPROVED; copies the address captured before paying.
+model Delivery {
+  id            String         @id @default(uuid()) @db.Uuid
+  transactionId String         @unique @map("transaction_id") @db.Uuid
+  customerId    String         @map("customer_id") @db.Uuid
+  productId     String         @map("product_id") @db.Uuid
+  quantity      Int
+  address       String
+  city          String
+  region        String
+  notes         String         @default("")
+  status        DeliveryStatus @default(ASSIGNED)
+  createdAt     DateTime       @default(now()) @map("created_at")
+
+  transaction Transaction @relation(fields: [transactionId], references: [id])
+  customer    Customer    @relation(fields: [customerId], references: [id])
+  product     Product     @relation(fields: [productId], references: [id])
+
+  @@map("deliveries")
 }

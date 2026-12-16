@@ -19,7 +19,27 @@ export function makeProduct(overrides: Partial<Product> = {}): Product {
 }
 
 export class InMemoryProductRepository implements ProductRepository {
-  constructor(private readonly products: Product[] = []) {}
+  private readonly products: Product[];
+
+  constructor(products: Product[] = []) {
+    this.products = [...products];
+  }
+
+  /** Mirrors `UPDATE ... SET stock = stock - n WHERE stock >= n`. */
+  decrementIfAvailable(id: string, quantity: number): boolean {
+    const index = this.products.findIndex((p) => p.id === id);
+    if (index < 0 || this.products[index].stock < quantity) return false;
+    this.products[index] = {
+      ...this.products[index],
+      stock: this.products[index].stock - quantity,
+    };
+    return true;
+  }
+
+  setStock(id: string, stock: number): void {
+    const index = this.products.findIndex((p) => p.id === id);
+    this.products[index] = { ...this.products[index], stock };
+  }
 
   findAll(): Promise<Product[]> {
     return Promise.resolve(this.products);

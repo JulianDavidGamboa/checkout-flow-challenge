@@ -48,12 +48,20 @@ npm run start:dev                # http://localhost:3000/api/v1/health
 npm run test:cov                 # unit tests + coverage (threshold: 80%)
 ```
 
-| Variable       | Example                                                  | Notes                           |
-| -------------- | -------------------------------------------------------- | ------------------------------- |
-| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/checkout` | required                        |
-| `CORS_ORIGINS` | `http://localhost:5173`                                  | comma separated, required       |
-| `PORT`         | `3000`                                                   | optional                        |
-| `NODE_ENV`     | `development`                                            | `development\|test\|production` |
+| Variable                   | Example                                                  | Notes                                                             |
+| -------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
+| `DATABASE_URL`             | `postgresql://postgres:postgres@localhost:5432/checkout` | required                                                          |
+| `CORS_ORIGINS`             | `http://localhost:5173`                                  | comma separated, required                                         |
+| `PORT`                     | `3000`                                                   | optional                                                          |
+| `NODE_ENV`                 | `development`                                            | `development\|test\|production`                                   |
+| `PAYMENT_API_URL`          | provider sandbox base URL                                | required                                                          |
+| `PAYMENT_PUBLIC_KEY`       | `pub_...`                                                | required (acceptance tokens)                                      |
+| `PAYMENT_PRIVATE_KEY`      | `prv_...`                                                | required, server only (charges, status reads)                     |
+| `PAYMENT_INTEGRITY_SECRET` | `..._integrity_...`                                      | required, server only (transaction signature)                     |
+| `PAYMENT_TIMEOUT_MS`       | `10000`                                                  | optional, per provider call                                       |
+| `PAYMENT_POLL_ATTEMPTS`    | `8`                                                      | optional, status reads after a charge before answering `PENDING`  |
+| `PAYMENT_POLL_INTERVAL_MS` | `1000`                                                   | optional, wait between status reads                               |
+| `PAYMENT_CLAIM_TTL_MS`     | `60000`                                                  | optional, a payment claim older than this is considered abandoned |
 
 The API refuses to start if the environment is invalid.
 
@@ -102,14 +110,16 @@ _TBD — ER diagram added with the schema task._
 
 Base path `/api/v1`. Swagger link is added with the API hardening task.
 
-| Method | Path                | Description                                                                                |
-| ------ | ------------------- | ------------------------------------------------------------------------------------------ |
-| GET    | `/health`           | Liveness                                                                                   |
-| GET    | `/products`         | List products with stock                                                                   |
-| GET    | `/products/:id`     | Product detail (404 / 400 on bad id)                                                       |
-| POST   | `/customers`        | Upsert customer by email (201 new, 200 existing)                                           |
-| POST   | `/transactions`     | Create a PENDING transaction; amounts are computed server-side (409 no stock, 422 invalid) |
-| GET    | `/transactions/:id` | Transaction status and amounts (404 / 400)                                                 |
+| Method | Path                    | Description                                                                                                                     |
+| ------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/health`               | Liveness                                                                                                                        |
+| GET    | `/products`             | List products with stock                                                                                                        |
+| GET    | `/products/:id`         | Product detail (404 / 400 on bad id)                                                                                            |
+| POST   | `/customers`            | Upsert customer by email (201 new, 200 existing)                                                                                |
+| POST   | `/transactions`         | Create a PENDING transaction; amounts are computed server-side (409 no stock, 422 invalid)                                      |
+| GET    | `/transactions/:id`     | Transaction status and amounts (404 / 400)                                                                                      |
+| GET    | `/payments/acceptance`  | Fresh single-use acceptance tokens and document links (502 if the provider is down)                                             |
+| POST   | `/transactions/:id/pay` | Charge a card token. Idempotent. 200 final status, 202 still `PENDING`, 409 no stock, 422 provider rejection, 502 provider down |
 
 ## Test coverage
 

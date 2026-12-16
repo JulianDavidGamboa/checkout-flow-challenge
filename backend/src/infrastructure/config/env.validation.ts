@@ -59,6 +59,20 @@ export class EnvironmentVariables {
   @Min(100)
   PAYMENT_TIMEOUT_MS: number = 10000;
 
+  /** How many times the final status is read after a charge before answering PENDING. */
+  @IsInt()
+  @Min(1)
+  PAYMENT_POLL_ATTEMPTS: number = 8;
+
+  @IsInt()
+  @Min(0)
+  PAYMENT_POLL_INTERVAL_MS: number = 1000;
+
+  /** A payment claim older than this is treated as abandoned. Keep it above PAYMENT_TIMEOUT_MS. */
+  @IsInt()
+  @Min(1000)
+  PAYMENT_CLAIM_TTL_MS: number = 60000;
+
   @IsInt()
   @Min(0)
   BASE_FEE_CENTS: number = 300000;

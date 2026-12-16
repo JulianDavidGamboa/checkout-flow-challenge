@@ -3,14 +3,16 @@ import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import App from './App';
 import { makeStore } from './app/store';
-import { startCheckout } from './features/checkout/checkoutSlice';
+import { saveDelivery, startCheckout } from './features/checkout/checkoutSlice';
+import { emptyDelivery } from './features/checkout/delivery/deliveryValidation';
 import { FakeProductsApi, makeProduct } from './test-support/products';
 
-function renderApp() {
+function renderApp(prepare: (store: ReturnType<typeof makeStore>['store']) => void = () => {}) {
   localStorage.clear();
   const api = new FakeProductsApi();
   api.outcomes.push([makeProduct({ id: 'p-1' })]);
   const { store } = makeStore({ productsApi: api });
+  prepare(store);
   render(
     <Provider store={store}>
       <App />
@@ -25,32 +27,55 @@ describe('App', () => {
 
     expect(await screen.findByRole('heading', { name: 'Wireless Headphones' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('moves past the product page once a checkout starts, and can go back', async () => {
+  it('opens the card and delivery modal over the products', async () => {
     const store = renderApp();
+
     await userEvent.click(await screen.findByRole('button', { name: /pay with credit card/i }));
 
     expect(store.getState().checkout.step).toBe('CARD_DELIVERY');
-    expect(screen.queryByRole('list', { name: /products/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: /card and delivery/i })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: /products/i })).toBeInTheDocument();
+  });
 
+  it('keeps the page behind the modal out of reach of keyboard and screen readers', async () => {
+    renderApp();
+
+    await userEvent.click(await screen.findByRole('button', { name: /pay with credit card/i }));
+
+    expect(screen.getByRole('main')).toHaveAttribute('inert');
+  });
+
+  it('closes the modal and gives the page back when the customer cancels', async () => {
+    const store = renderApp();
+    await userEvent.click(await screen.findByRole('button', { name: /pay with credit card/i }));
+
+    await userEvent.click(screen.getByRole('button', { name: /cancel/i }));
+
+    expect(store.getState().checkout.step).toBe('PRODUCT');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('main')).not.toHaveAttribute('inert');
+  });
+
+  it('reopens the modal for a checkout that was in progress', async () => {
+    renderApp((store) => store.dispatch(startCheckout({ productId: 'p-1', quantity: 1 })));
+
+    expect(screen.getByRole('dialog', { name: /card and delivery/i })).toBeInTheDocument();
+    expect(await screen.findByText('Wireless Headphones', { selector: 'p' })).toBeInTheDocument();
+  });
+
+  it('shows the next step once the delivery is saved, and can go back to the products', async () => {
+    const store = renderApp((s) => {
+      s.dispatch(startCheckout({ productId: 'p-1', quantity: 1 }));
+      s.dispatch(saveDelivery({ ...emptyDelivery, fullName: 'Ana Perez' }));
+    });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /back to products/i }));
 
     expect(store.getState().checkout.step).toBe('PRODUCT');
     expect(await screen.findByRole('list', { name: /products/i })).toBeInTheDocument();
-  });
-
-  it('restores a checkout already in progress', () => {
-    localStorage.clear();
-    const { store } = makeStore({ productsApi: new FakeProductsApi() });
-    store.dispatch(startCheckout({ productId: 'p-1', quantity: 1 }));
-
-    render(
-      <Provider store={store}>
-        <App />
-      </Provider>,
-    );
-
-    expect(screen.getByRole('button', { name: /back to products/i })).toBeInTheDocument();
   });
 });

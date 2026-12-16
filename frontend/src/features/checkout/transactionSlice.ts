@@ -91,6 +91,33 @@ export const openTransaction = createAsyncThunk<
   },
 );
 
+/**
+ * Reads the saved transaction again: after a refresh, or while a payment is still being confirmed.
+ * Keeps what the screen already shows if the read fails.
+ */
+export const refreshTransaction = createAsyncThunk<
+  Transaction,
+  void,
+  { state: StateShape; extra: ThunkExtra; rejectValue: TransactionFailure }
+>(
+  'transaction/refresh',
+  async (_arg, { getState, extra, rejectWithValue }) => {
+    const { transactionId } = getState().checkout;
+    if (!transactionId) return rejectWithValue(GENERIC);
+    try {
+      return await extra.transactionsApi.get(transactionId);
+    } catch (error) {
+      return rejectWithValue(describe(error));
+    }
+  },
+  {
+    condition: (_arg, { getState }) => {
+      const { checkout, transaction } = getState();
+      return Boolean(checkout.transactionId) && transaction.status !== 'loading';
+    },
+  },
+);
+
 function describe(error: unknown): TransactionFailure {
   return toFailure(error, GENERIC);
 }
@@ -117,6 +144,18 @@ const transactionSlice = createSlice({
         state.data = action.payload;
       })
       .addCase(openTransaction.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload ?? GENERIC;
+      })
+      .addCase(refreshTransaction.pending, (state) => {
+        state.status = 'loading';
+        state.error = null;
+      })
+      .addCase(refreshTransaction.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        state.data = action.payload;
+      })
+      .addCase(refreshTransaction.rejected, (state, action) => {
         state.status = 'failed';
         state.error = action.payload ?? GENERIC;
       })

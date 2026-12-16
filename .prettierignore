@@ -5,3 +5,4 @@ coverage
 package-lock.json
 *.pdf
 docs/specs
+backend/src/infrastructure/prisma/generated

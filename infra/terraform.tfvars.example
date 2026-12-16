@@ -1,0 +1,6 @@
+# Copy to terraform.tfvars (git-ignored) and fill in the sandbox values.
+payment_api_url          = "https://sandbox.example.test/v1"
+payment_public_key       = "pub_test_xxx"
+payment_private_key      = "prv_test_xxx"
+payment_integrity_secret = "test_integrity_xxx"
+payment_events_secret    = "test_events_xxx"

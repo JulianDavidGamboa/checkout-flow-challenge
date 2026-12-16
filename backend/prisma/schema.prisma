@@ -1,7 +1,7 @@
 generator client {
-  provider     = "prisma-client"
-  output       = "../src/infrastructure/prisma/generated"
-  moduleFormat = "cjs"
+  provider            = "prisma-client"
+  output              = "../src/infrastructure/prisma/generated"
+  moduleFormat        = "cjs"
   importFileExtension = ""
 }
 
@@ -18,5 +18,55 @@ model Product {
   stock       Int
   createdAt   DateTime @default(now()) @map("created_at")
 
+  transactions Transaction[]
+
   @@map("products")
+}
+
+model Customer {
+  id           String        @id @default(uuid()) @db.Uuid
+  fullName     String        @map("full_name")
+  email        String        @unique
+  phone        String
+  createdAt    DateTime      @default(now()) @map("created_at")
+  transactions Transaction[]
+
+  @@map("customers")
+}
+
+enum TransactionStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  ERROR
+}
+
+model Transaction {
+  id                    String            @id @default(uuid()) @db.Uuid
+  reference             String            @unique
+  productId             String            @map("product_id") @db.Uuid
+  customerId            String            @map("customer_id") @db.Uuid
+  quantity              Int
+  productAmountCents    Int               @map("product_amount_cents")
+  baseFeeCents          Int               @map("base_fee_cents")
+  deliveryFeeCents      Int               @map("delivery_fee_cents")
+  totalCents            Int               @map("total_cents")
+  currency              String            @default("COP") @db.Char(3)
+  status                TransactionStatus @default(PENDING)
+  providerTransactionId String?           @map("provider_transaction_id")
+  providerStatus        String?           @map("provider_status")
+  failureReason         String?           @map("failure_reason")
+  deliveryAddress       String            @map("delivery_address")
+  deliveryCity          String            @map("delivery_city")
+  deliveryRegion        String            @map("delivery_region")
+  deliveryNotes         String            @default("") @map("delivery_notes")
+  createdAt             DateTime          @default(now()) @map("created_at")
+  updatedAt             DateTime          @updatedAt @map("updated_at")
+
+  product  Product  @relation(fields: [productId], references: [id])
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@index([status])
+  @@index([customerId])
+  @@map("transactions")
 }

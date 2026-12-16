@@ -80,4 +80,17 @@ Approved: `4242 4242 4242 4242`. Declined: `4111 1111 1111 1111`. Any future exp
   echo the card number.
 - After a refresh the card is gone by design: the summary offers "Enter card again", which reopens the form with
   the delivery kept and creates a new transaction after it (the old `PENDING` one expires).
-- The result screen is still the T2.5 placeholder; it only prints the status.
+
+## Implementation notes (T2.5)
+
+- **Outcomes**: `APPROVED` shows the reference, total and destination; `DECLINED` offers "Try another card" (form
+  reopened with the delivery kept, new transaction made later) and a way back; `ERROR` asks to quote the reference;
+  `PENDING` explains that the bank is confirming. The heading takes focus and a polite live region announces it.
+- **Pending**: the screen asks `GET /transactions/:id` every 3 s, at most 10 times. After that it says it is
+  taking longer than usual and offers "Check again", which restarts the cycle. Leaving stops it.
+- **Redirect**: only an approved payment returns to the products by itself (after 10 s, with a visible countdown and
+  "Stay on this page" so the reference can be copied). Declined and failed payments never leave on their own.
+  The products list is fetched on every visit, so the stock shown is the server's current one.
+- **Refresh on RESULT**: the persisted state keeps the step and the transaction id; the outcome itself is read
+  again from the server. If the id is unknown (404) the screen offers only "Back to products"; if there is no id
+  at all it returns to the products. The card is never restored.

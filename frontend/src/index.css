@@ -1,11 +1,13 @@
 /* Tokens: cool grey ground, cobalt accent. Red is kept for errors only, never for the brand. */
 :root {
-  --bg: #eef0f3;
-  --surface: #e2e5ea;
+  --bg: #f6f6f3;
+  --surface: #ebebe6;
   --card: #ffffff;
   --ink: #0b0c0e;
   --muted: #545a66;
-  --line: #d5d9e0;
+  --line: #dcdcd5;
+  --dark: #0e1116;
+  --dark-soft: #1a1f29;
   --accent: #1f2de6;
   --accent-strong: #1722bd;
   --on-accent: #ffffff;
@@ -71,22 +73,162 @@ img {
   outline-offset: 3px;
 }
 
+.store-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgb(255 255 255 / 0.92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: saturate(1.4) blur(10px);
+}
+
+.store-header__inner,
+.store-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+}
+
+.store-header__inner {
+  min-height: 3.5rem;
+}
+
+.store-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.125rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.store-header__mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--accent);
+}
+
+.store-header__secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.store-footer {
+  margin-top: 2rem;
+  padding-block: 2rem;
+  color: #c7ccd6;
+  background: var(--dark);
+}
+
+.store-footer__inner {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.store-footer__brand {
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.store-footer__note {
+  max-width: 34rem;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 40rem) {
+  .store-footer__inner {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* Entry banner: one dark band, one promise, one action. */
 .hero {
-  padding-block: 1.25rem 1.75rem;
-  max-width: 40rem;
+  color: #fff;
+  background: var(--dark);
+}
+
+.hero__inner {
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+  padding-block: 2.5rem 2.25rem;
+}
+
+.hero__eyebrow {
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8f99ff;
 }
 
 .hero__title {
-  font-size: clamp(2rem, 1.2rem + 4vw, 3.25rem);
-  font-weight: 650;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  max-width: 14ch;
+  font-size: clamp(2.25rem, 1.3rem + 5vw, 4.25rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 
 .hero__lead {
-  margin-top: 0.75rem;
-  color: var(--muted);
+  max-width: 34rem;
+  margin-top: 1rem;
   font-size: 1.0625rem;
+  color: #c7ccd6;
+}
+
+.hero__cta {
+  margin-top: 1.5rem;
+  text-decoration: none;
+}
+
+.hero__points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 1.75rem 0 0;
+  padding: 1.25rem 0 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: #aab1be;
+  border-top: 1px solid var(--dark-soft);
+}
+
+.hero__points li::before {
+  content: '';
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+  background: #8f99ff;
+  border-radius: 50%;
+}
+
+@media (min-width: 48rem) {
+  .hero__inner {
+    padding-block: 4.5rem 3.5rem;
+  }
+}
+
+.section-title {
+  margin-bottom: 1.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 /* The hero enters once on load. */
@@ -129,6 +271,7 @@ img {
 .btn--inline {
   width: auto;
   margin-top: 1.25rem;
+  padding-inline: 1.5rem;
 }
 
 .btn--primary {

@@ -8,7 +8,7 @@ Each task = one feature branch + PR. Tick only after `/verify-task` passes. Spec
 - [x] T0.3 `chore/frontend-scaffold` — Vite React TS + Redux Toolkit + redux-persist + Jest/Testing Library. (R19)
 
 ## Phase 1 — Backend
-- [ ] T1.1 `feat/domain-core` — Money, Result/ROP helpers, Transaction state machine, fee calculation. Tests first. (R17, R18, R13)
+- [x] T1.1 `feat/domain-core` — Money, Result/ROP helpers, Transaction state machine, fee calculation. Tests first. (R17, R18, R13)
 - [ ] T1.2 `feat/products` — schema, migration, seed, `GET /products(/:id)`. (R1, R12)
 - [ ] T1.3 `feat/customers-transactions` — create PENDING (stock check, server amounts), `GET /transactions/:id`. (R6, R13)
 - [ ] T1.4 `feat/payment-gateway` — provider adapter (acceptance token, charge, poll), signature, fake for tests. (R7, R14)

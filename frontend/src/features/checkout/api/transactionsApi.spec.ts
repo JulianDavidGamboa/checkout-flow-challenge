@@ -67,4 +67,53 @@ describe('createTransactionsApi', () => {
       code: 'STOCK_INSUFFICIENT',
     });
   });
+
+  describe('pay', () => {
+    const payment = {
+      cardToken: 'tok_1',
+      acceptanceToken: 'acc_1',
+      personalDataAuthToken: 'pda_1',
+      installments: 1,
+    };
+
+    it('charges with POST /transactions/:id/pay and returns the transaction', async () => {
+      const tx = makeTransaction({ id: 'tx-3', status: 'APPROVED' });
+      const fetchFn = jest.fn().mockReturnValue(jsonResponse(tx));
+
+      const result = await createTransactionsApi('http://api.test/v1', fetchFn).pay(
+        'tx-3',
+        payment,
+      );
+
+      expect(result).toEqual(tx);
+      expect(fetchFn).toHaveBeenCalledWith(
+        'http://api.test/v1/transactions/tx-3/pay',
+        expect.objectContaining({ method: 'POST', body: JSON.stringify(payment) }),
+      );
+    });
+
+    it('treats 202 (still pending at the provider) as an answer, not an error', async () => {
+      const tx = makeTransaction({ status: 'PENDING' });
+      const fetchFn = jest.fn().mockReturnValue(jsonResponse(tx, 202));
+
+      await expect(
+        createTransactionsApi('http://api.test', fetchFn).pay('tx-1', payment),
+      ).resolves.toEqual(tx);
+    });
+
+    it('propagates a refusal with its code', async () => {
+      const fetchFn = jest
+        .fn()
+        .mockReturnValue(
+          jsonResponse({ code: 'PAYMENT_REJECTED', message: 'Token already used' }, 422),
+        );
+
+      await expect(
+        createTransactionsApi('http://api.test', fetchFn).pay('tx-1', payment),
+      ).rejects.toMatchObject({
+        status: 422,
+        code: 'PAYMENT_REJECTED',
+      });
+    });
+  });
 });

@@ -65,10 +65,11 @@ export function postJson(
   body: unknown,
   fetchFn: typeof fetch,
   signal?: AbortSignal,
+  headers: Record<string, string> = {},
 ): Promise<unknown> {
   return requestJson(url, fetchFn, {
     method: 'POST',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
     signal,
   });

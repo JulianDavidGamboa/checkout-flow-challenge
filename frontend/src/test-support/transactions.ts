@@ -1,6 +1,7 @@
 import { ApiError } from '../shared/api/http';
 import type {
   CreateTransactionInput,
+  PayInput,
   TransactionsApi,
 } from '../features/checkout/api/transactionsApi';
 import type { Transaction } from '../features/checkout/types';
@@ -30,6 +31,10 @@ export class FakeTransactionsApi implements TransactionsApi {
   getOutcomes: Array<Transaction | Error> = [];
   created: CreateTransactionInput[] = [];
   fetched: string[] = [];
+  payOutcomes: Array<Transaction | Error> = [];
+  paid: Array<{ id: string; input: PayInput }> = [];
+  /** When set, pay() waits for it, so a test can hold a payment in flight. */
+  payGate: Promise<void> | null = null;
   /** When set, create() waits for it, so a test can hold a request in flight. */
   gate: Promise<void> | null = null;
 
@@ -37,6 +42,12 @@ export class FakeTransactionsApi implements TransactionsApi {
     this.created.push(input);
     if (this.gate) await this.gate;
     return settle(this.createOutcomes);
+  }
+
+  async pay(id: string, input: PayInput): Promise<Transaction> {
+    this.paid.push({ id, input });
+    if (this.payGate) await this.payGate;
+    return settle(this.payOutcomes);
   }
 
   get(id: string): Promise<Transaction> {

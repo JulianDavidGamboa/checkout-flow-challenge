@@ -97,3 +97,17 @@ describe('postJson', () => {
     });
   });
 });
+
+describe('postJson with extra headers', () => {
+  it('adds them to the JSON headers', async () => {
+    const fetchFn = jest.fn().mockReturnValue(jsonResponse({}, 201));
+
+    await postJson('http://api.test/x', {}, fetchFn, undefined, { Authorization: 'Bearer k' });
+
+    expect(fetchFn.mock.calls[0][1].headers).toEqual({
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer k',
+    });
+  });
+});

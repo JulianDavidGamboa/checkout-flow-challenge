@@ -205,7 +205,7 @@ describe('CheckoutModal', () => {
 
       await user.click(screen.getByRole('button', { name: /continue/i }));
 
-      expect(cardVault.take()).toEqual({
+      expect(cardVault.peek()).toEqual({
         number: '4242424242424242',
         cvc: '123',
         expMonth: '12',

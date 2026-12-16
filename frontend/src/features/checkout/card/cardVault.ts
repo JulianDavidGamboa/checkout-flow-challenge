@@ -1,7 +1,7 @@
 /**
  * Holds the card between the form and the payment call. Deliberately outside Redux and any
  * storage: it lives in this module's memory only, so a refresh, a crash report or a devtools
- * state dump can never contain it. The card is handed over once and then forgotten.
+ * state dump can never contain it. It is cleared when the payment settles or the customer leaves.
  */
 export interface CardDetails {
   number: string;
@@ -20,11 +20,12 @@ export const cardVault = {
   has(): boolean {
     return held !== null;
   },
-  /** Returns the card and forgets it. */
-  take(): CardDetails | null {
-    const card = held;
-    held = null;
-    return card;
+  /**
+   * Reads the card without forgetting it: a retryable failure needs a fresh card token, so the
+   * card stays until the payment is settled or the customer leaves.
+   */
+  peek(): CardDetails | null {
+    return held;
   },
   clear(): void {
     held = null;

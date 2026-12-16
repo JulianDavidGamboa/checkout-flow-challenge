@@ -24,11 +24,11 @@ Folder sketch:
 
 ```
 backend/src/
-  domain/        product, transaction (state machine), customer, delivery, money
+  domain/        shared/ (Result/ROP, DomainError), money, pricing, transaction (state machine), ...
   application/
     ports/       ProductRepository, TransactionRepository, PaymentGateway, UnitOfWork, Clock
     use-cases/   list-products, create-transaction, pay-transaction, get-transaction, ...
-    shared/      result.ts (ok/err/map/flatMap/pipe), errors.ts
+    shared/      (reserved for cross-use-case helpers)
   infrastructure/ prisma/, payment/payment-gateway.adapter.ts, config/
   presentation/  http/ controllers, dto, filters, guards
 ```

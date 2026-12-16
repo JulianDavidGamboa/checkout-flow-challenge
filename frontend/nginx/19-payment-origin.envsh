@@ -1,0 +1,11 @@
+# Sourced (it must be executable and sort before 20-envsubst) by the nginx entrypoint before the templates render. Derives the CSP origin from the
+# payment API URL (scheme + host, no path), so there is one setting to keep right instead of two.
+if [ -n "${PAYMENT_API_URL:-}" ]; then
+  PAYMENT_API_ORIGIN=$(printf '%s' "$PAYMENT_API_URL" | sed -E 's#^([a-zA-Z][a-zA-Z0-9+.-]*://[^/]+).*#\1#')
+  export PAYMENT_API_ORIGIN
+else
+  # Fail visibly but keep serving: the CSP then blocks the payment provider, so card tokenization fails.
+  echo "19-payment-origin: PAYMENT_API_URL is not set; the CSP will block the payment provider" >&2
+  PAYMENT_API_ORIGIN="'self'"
+  export PAYMENT_API_ORIGIN
+fi

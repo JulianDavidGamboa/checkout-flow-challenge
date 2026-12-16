@@ -16,5 +16,56 @@ services:
       timeout: 3s
       retries: 10
 
+  # ---- Full stack in containers: `docker compose --profile app up --build` ----
+  # Provider settings come from your shell or a root .env (git-ignored); see the README.
+  setup:
+    profiles: [app]
+    build: ./backend
+    image: checkout-api
+    command: ['sh', '-c', 'npx prisma migrate deploy && node dist/infrastructure/prisma/seed.js']
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/checkout
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    profiles: [app]
+    build: ./backend
+    image: checkout-api
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/checkout
+      CORS_ORIGINS: http://localhost:8080
+      PAYMENT_API_URL: ${PAYMENT_API_URL:-}
+      PAYMENT_PUBLIC_KEY: ${PAYMENT_PUBLIC_KEY:-}
+      PAYMENT_PRIVATE_KEY: ${PAYMENT_PRIVATE_KEY:-}
+      PAYMENT_INTEGRITY_SECRET: ${PAYMENT_INTEGRITY_SECRET:-}
+      PAYMENT_EVENTS_SECRET: ${PAYMENT_EVENTS_SECRET:-}
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  web:
+    profiles: [app]
+    image: checkout-web
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:3000/api/v1
+        VITE_PAYMENT_API_URL: ${PAYMENT_API_URL:-}
+        VITE_PAYMENT_PUBLIC_KEY: ${PAYMENT_PUBLIC_KEY:-}
+    ports:
+      - '8080:8080'
+    environment:
+      API_ORIGIN: http://localhost:3000
+      PAYMENT_API_URL: ${PAYMENT_API_URL:-}
+    depends_on:
+      - api
+
 volumes:
   checkout-db-data:

@@ -44,6 +44,12 @@ grep -q "helmet" backend/src/presentation/http/configure-app.ts \
   && pass "security headers (helmet) enabled" || fail "helmet removed from configureApp"
 hits=$(git grep -nE "origin:\s*(true|'\*'|\"\*\")" -- "${SRC_BACKEND[@]}" "${NOT_SPEC[@]}")
 [ -z "$hits" ] && pass "CORS is an allowlist, not a wildcard" || fail "wildcard CORS" "$hits"
+grep -qE '^USER (node|[0-9]+)' backend/Dockerfile \
+  && pass "API image runs as a non-root user" || fail "backend/Dockerfile no longer drops root (USER node)"
+grep -q 'nginx-unprivileged' frontend/Dockerfile \
+  && pass "web image uses unprivileged nginx" || fail "frontend/Dockerfile no longer uses nginx-unprivileged"
+grep -q 'Content-Security-Policy' frontend/nginx/default.conf.template \
+  && pass "web server sends a Content-Security-Policy" || fail "CSP header missing from the nginx template"
 tracked=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env\.example$')
 [ -z "$tracked" ] && pass "no .env file is tracked" || fail "tracked env file" "$tracked"
 

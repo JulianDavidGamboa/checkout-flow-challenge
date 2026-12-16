@@ -1,0 +1,33 @@
+# Rendered by the nginx image at start: ${API_ORIGIN} and ${PAYMENT_API_ORIGIN} come from the environment.
+server {
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+  server_tokens off;
+
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;
+
+  # Security headers. The CSP allows only what the app talks to: its own API, the payment provider
+  # (card tokenization) and the product pictures.
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://picsum.photos https://fastly.picsum.photos; connect-src 'self' ${API_ORIGIN} ${PAYMENT_API_ORIGIN}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+  add_header Cross-Origin-Opener-Policy "same-origin" always;
+
+  # `expires` (unlike add_header) keeps the server-level security headers above in every location.
+  location /assets/ {
+    expires 1y;
+  }
+
+  location = /index.html {
+    expires -1;
+  }
+
+  location / {
+    try_files $uri /index.html;
+  }
+}

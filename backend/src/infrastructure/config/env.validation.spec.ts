@@ -169,4 +169,17 @@ describe('payment provider variables', () => {
       new RegExp(key),
     );
   });
+
+  it('defaults TRUST_PROXY_HOPS to 0 and bounds it', () => {
+    expect(validateEnv(validEnv).TRUST_PROXY_HOPS).toBe(0);
+    expect(
+      validateEnv({ ...validEnv, TRUST_PROXY_HOPS: '1' }).TRUST_PROXY_HOPS,
+    ).toBe(1);
+    expect(() => validateEnv({ ...validEnv, TRUST_PROXY_HOPS: '-1' })).toThrow(
+      /TRUST_PROXY_HOPS/,
+    );
+    expect(() => validateEnv({ ...validEnv, TRUST_PROXY_HOPS: '9' })).toThrow(
+      /TRUST_PROXY_HOPS/,
+    );
+  });
 });

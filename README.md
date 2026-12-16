@@ -48,21 +48,22 @@ npm run start:dev                # http://localhost:3000/api/v1/health
 npm run test:cov                 # unit tests + coverage (threshold: 80%)
 ```
 
-| Variable                   | Example                                                  | Notes                                                             |
-| -------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
-| `DATABASE_URL`             | `postgresql://postgres:postgres@localhost:5432/checkout` | required                                                          |
-| `CORS_ORIGINS`             | `http://localhost:5173`                                  | comma separated, required                                         |
-| `PORT`                     | `3000`                                                   | optional                                                          |
-| `NODE_ENV`                 | `development`                                            | `development\|test\|production`                                   |
-| `PAYMENT_API_URL`          | provider sandbox base URL                                | required                                                          |
-| `PAYMENT_PUBLIC_KEY`       | `pub_...`                                                | required (acceptance tokens)                                      |
-| `PAYMENT_PRIVATE_KEY`      | `prv_...`                                                | required, server only (charges, status reads)                     |
-| `PAYMENT_INTEGRITY_SECRET` | `..._integrity_...`                                      | required, server only (transaction signature)                     |
-| `PAYMENT_EVENTS_SECRET`    | `..._events_...`                                         | required, server only (verifies provider events)                  |
-| `PAYMENT_TIMEOUT_MS`       | `10000`                                                  | optional, per provider call                                       |
-| `PAYMENT_POLL_ATTEMPTS`    | `8`                                                      | optional, status reads after a charge before answering `PENDING`  |
-| `PAYMENT_POLL_INTERVAL_MS` | `1000`                                                   | optional, wait between status reads                               |
-| `PAYMENT_CLAIM_TTL_MS`     | `60000`                                                  | optional, a payment claim older than this is considered abandoned |
+| Variable                   | Example                                                  | Notes                                                                                                 |
+| -------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`             | `postgresql://postgres:postgres@localhost:5432/checkout` | required                                                                                              |
+| `CORS_ORIGINS`             | `http://localhost:5173`                                  | comma separated, required                                                                             |
+| `PORT`                     | `3000`                                                   | optional                                                                                              |
+| `NODE_ENV`                 | `development`                                            | `development\|test\|production`                                                                       |
+| `TRUST_PROXY_HOPS`         | `1` behind one load balancer                             | optional (default `0`). Makes rate limits per real client; leave `0` when the API is exposed directly |
+| `PAYMENT_API_URL`          | provider sandbox base URL                                | required                                                                                              |
+| `PAYMENT_PUBLIC_KEY`       | `pub_...`                                                | required (acceptance tokens)                                                                          |
+| `PAYMENT_PRIVATE_KEY`      | `prv_...`                                                | required, server only (charges, status reads)                                                         |
+| `PAYMENT_INTEGRITY_SECRET` | `..._integrity_...`                                      | required, server only (transaction signature)                                                         |
+| `PAYMENT_EVENTS_SECRET`    | `..._events_...`                                         | required, server only (verifies provider events)                                                      |
+| `PAYMENT_TIMEOUT_MS`       | `10000`                                                  | optional, per provider call                                                                           |
+| `PAYMENT_POLL_ATTEMPTS`    | `8`                                                      | optional, status reads after a charge before answering `PENDING`                                      |
+| `PAYMENT_POLL_INTERVAL_MS` | `1000`                                                   | optional, wait between status reads                                                                   |
+| `PAYMENT_CLAIM_TTL_MS`     | `60000`                                                  | optional, a payment claim older than this is considered abandoned                                     |
 
 The API refuses to start if the environment is invalid.
 

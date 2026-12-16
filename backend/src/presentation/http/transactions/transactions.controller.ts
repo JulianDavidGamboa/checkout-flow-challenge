@@ -9,12 +9,14 @@ import {
   Post,
   Res,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { CreateTransactionUseCase } from '../../../application/use-cases/create-transaction.use-case';
 import { PayTransactionUseCase } from '../../../application/use-cases/pay-transaction.use-case';
 import { GetTransactionUseCase } from '../../../application/use-cases/get-transaction.use-case';
 import { match } from '../../../domain/shared/result';
 import { toHttpException } from '../http-error.mapper';
+import { RATE_LIMITS } from '../rate-limits';
 import { CreateTransactionDto } from './create-transaction.dto';
 import { PayTransactionDto } from './pay-transaction.dto';
 import { presentPayment, presentTransaction } from './transaction.presenter';
@@ -32,6 +34,7 @@ export class TransactionsController {
   ) {}
 
   @Post()
+  @Throttle(RATE_LIMITS.createTransaction)
   async create(
     @Body() dto: CreateTransactionDto,
   ): Promise<TransactionResponse> {
@@ -66,6 +69,7 @@ export class TransactionsController {
    * 200 = final answer (APPROVED, DECLINED or ERROR); 202 = still PENDING at the provider.
    */
   @Post(':id/pay')
+  @Throttle(RATE_LIMITS.pay)
   @HttpCode(HttpStatus.OK)
   async pay(
     @Param('id', new ParseUUIDPipe()) id: string,

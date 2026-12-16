@@ -58,3 +58,7 @@ Reconciles transactions the synchronous flow left `PENDING` (and corrects nothin
 - A verified event is always answered `200 { "received": true }`, even when ignored (not final, unknown reference, other event type, amount different from what we charged), because the provider retries anything that is not a 200.
 - The transaction is matched by `reference` (the event can arrive before the provider id is stored). Approval, stock decrement and delivery use the same code as the pay endpoint, so whichever arrives second finds the work done.
 - `VOIDED` and unknown statuses map to `ERROR` and, like every event, cannot change a transaction that is already final.
+
+## Rate limiting
+
+Every route: 100 requests/minute per client. Tighter per route: `POST /transactions/:id/pay` 10, `GET /payments/acceptance` 20, `POST /transactions` 30. Over the limit: `429`. Behind a load balancer set `TRUST_PROXY_HOPS` to the number of proxies so the limit is per real client; with the default `0`, `X-Forwarded-For` is ignored so it cannot be spoofed.

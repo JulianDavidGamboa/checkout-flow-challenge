@@ -8,7 +8,9 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
 
-  configureApp(app, parseOrigins(config.getOrThrow<string>('CORS_ORIGINS')));
+  configureApp(app, parseOrigins(config.getOrThrow<string>('CORS_ORIGINS')), {
+    trustProxyHops: config.getOrThrow<number>('TRUST_PROXY_HOPS'),
+  });
   await app.listen(config.getOrThrow<number>('PORT'));
 }
 

@@ -25,7 +25,7 @@ Each task = one feature branch + PR. Tick only after `/verify-task` passes. Spec
 - [x] T2.6 `test/frontend-coverage` — reach > 80 %, record numbers. (R20)
 
 ## Phase 3 — Delivery
-- [ ] T3.1 `chore/docker` — Dockerfiles for backend, frontend build. (R23)
+- [x] T3.1 `chore/docker` — Dockerfiles for backend, frontend build. (R23)
 - [ ] T3.2 `infra/aws` — IaC: S3 + CloudFront, backend host, RDS, env secrets (decision D6). (R23, R22)
 - [ ] T3.3 `chore/ci` — GitHub Actions: lint, test, coverage, deploy. (R25)
 - [ ] T3.4 `docs/readme` — setup, ER diagram, API/Swagger link, coverage results, deployed URLs. (R24, R16)

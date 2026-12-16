@@ -33,7 +33,7 @@ Where to verify each point of the evaluation rubric, in a couple of minutes. Sta
 | Full checkout onboarding            | Done        | Product → card & delivery (modal) → summary (backdrop) → result → product with updated stock. Card validation (Luhn, expiry, CVC), Visa/Mastercard logo detection, fees computed server-side. Frontend tests drive each screen.                                                                                          |
 | API working correctly               | Done        | 9 endpoints with DTO validation and correct status codes (table below), idempotent payment, webhook signature check. Swagger at `/docs`. `backend/test/integration` proves the SQL guarantees against a real PostgreSQL.                                                                                                 |
 | Unit tests above 80 % coverage      | Done        | Backend 98.40 % / frontend 98.55 % statements (see _Test coverage_). Jest enforces the 80 % threshold on every metric.                                                                                                                                                                                                   |
-| App and API deployed in the cloud   | **Pending** | Docker, AWS infrastructure as code and CI are roadmap tasks T3.1–T3.3. The live demo links above are filled in when they land.                                                                                                                                                                                           |
+| App and API deployed in the cloud   | **Pending** | Docker images are done (see _Docker_); AWS infrastructure as code and CI are roadmap tasks T3.2 and T3.3. The live demo links above are filled in when they land.                                                                                                                                                        |
 | Resilience on refresh               | Done        | Step, delivery draft and transaction id survive a refresh (`redux-persist` whitelist). A refresh on the result step re-reads the transaction from the API. Card data is never persisted.                                                                                                                                 |
 | OWASP, security headers (bonus)     | Partial     | Reviewed against the Top 10 (_Security review_), 3 findings fixed, checked on every push. `helmet`, CORS allowlist, rate limiting, DTO whitelist with `forbidNonWhitelisted`, secrets only in env, card data never reaches the backend. HTTPS and CSP/HSTS for the static site arrive with the AWS deployment (pending). |
 | Responsive (bonus)                  | Partial     | Mobile first, flexbox and grid, verified at 375×667 and 1440×900. Cross-browser testing is not done yet.                                                                                                                                                                                                                 |
@@ -127,6 +127,27 @@ cd backend && npm run build
 PAYMENT_API_URL=... PAYMENT_PUBLIC_KEY=... PAYMENT_PRIVATE_KEY=... PAYMENT_INTEGRITY_SECRET=... \
   npm run smoke:payment
 ```
+
+### Docker
+
+```bash
+docker compose up -d db                       # database only (local development)
+
+# Whole stack in containers: Postgres, one-shot migrate + seed, API, web
+export PAYMENT_API_URL=...                    # provider sandbox, e.g. https://<host>/v1
+export PAYMENT_API_ORIGIN=...                 # scheme + host of the line above (no path), used by the web CSP
+export PAYMENT_PUBLIC_KEY=... PAYMENT_PRIVATE_KEY=... PAYMENT_INTEGRITY_SECRET=... PAYMENT_EVENTS_SECRET=...
+docker compose --profile app up --build       # app: http://localhost:8080  api: http://localhost:3000/docs
+```
+
+- `backend/Dockerfile`: multi-stage (build, then production dependencies only), runs as the unprivileged `node` user,
+  has a health check on `/api/v1/health`. Migrations run from the same image:
+  `docker run --rm -e DATABASE_URL=... <image> npx prisma migrate deploy`.
+- `frontend/Dockerfile`: Vite build, served by unprivileged nginx (21 MB) with SPA fallback, long-lived caching for
+  hashed assets and security headers (CSP limited to the API, the provider and the picture hosts, `nosniff`,
+  `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP). Public settings are build arguments
+  (`VITE_API_URL`, `VITE_PAYMENT_API_URL`, `VITE_PAYMENT_PUBLIC_KEY`); never pass a private key to this image.
+- Private keys reach only the API container, through environment variables.
 
 ### Database in AWS (RDS)
 
@@ -290,7 +311,7 @@ dangerous sinks and secrets, and a runtime check of the built API. Full report: 
 "Partial" means the control exists but part of it depends on the cloud deployment or has a documented limitation. This
 is a self-review, not a penetration test or a certification.
 
-**Checked on every push.** `scripts/owasp-check.sh` proves 17 machine-checkable guardrails (no unsafe SQL or DOM sinks,
+**Checked on every push.** `scripts/owasp-check.sh` proves 20 machine-checkable guardrails (no unsafe SQL or DOM sinks,
 helmet and rate limiting present, constant-time checksum, no card data in storage, no committed secrets, no
 vulnerable dependency beyond the accepted one, no provider brand name). It runs automatically on `git push` through a
 Claude Code hook and a git hook (`git config core.hooksPath .githooks`), and the `owasp-check` skill

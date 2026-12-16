@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import App from './App';
@@ -95,15 +95,14 @@ describe('App', () => {
     expect(await screen.findByRole('list', { name: /products/i })).toBeInTheDocument();
   });
 
-  it('shows the result placeholder once the payment is settled', async () => {
+  it('sends a result with nothing to show back to the products', async () => {
     const store = renderApp((s) => {
       s.dispatch(startCheckout({ productId: 'p-1', quantity: 1 }));
       s.dispatch({ type: 'checkout/showResult' });
     });
 
-    await userEvent.click(screen.getByRole('button', { name: /back to products/i }));
-
-    expect(store.getState().checkout.step).toBe('PRODUCT');
+    await waitFor(() => expect(store.getState().checkout.step).toBe('PRODUCT'));
+    expect(await screen.findByRole('list', { name: /products/i })).toBeInTheDocument();
   });
 
   it('shows the status the server gave once the payment is settled', async () => {
@@ -113,6 +112,6 @@ describe('App', () => {
       s.dispatch({ type: 'checkout/showResult' });
     });
 
-    expect(screen.getByRole('status')).toHaveTextContent('Status: APPROVED');
+    expect(screen.getByRole('heading', { name: 'Payment approved' })).toBeInTheDocument();
   });
 });

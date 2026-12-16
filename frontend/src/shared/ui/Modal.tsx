@@ -5,6 +5,8 @@ interface Props {
   /** id of the element that names the dialog. */
   titleId: string;
   onClose: () => void;
+  /** A sheet rises from the bottom on phones; a dialog fills the screen. Both centre on wide screens. */
+  variant?: 'dialog' | 'sheet';
   children: ReactNode;
 }
 
@@ -15,7 +17,7 @@ const FOCUSABLE =
  * Accessible modal: names itself, traps Tab, closes on Escape or a click on the dimmed area,
  * freezes the page behind and gives focus back to whatever opened it.
  */
-export function Modal({ titleId, onClose, children }: Props) {
+export function Modal({ titleId, onClose, variant = 'dialog', children }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   // The latest onClose without re-running the open/close effect on every render.
   const onCloseRef = useRef(onClose);
@@ -62,7 +64,7 @@ export function Modal({ titleId, onClose, children }: Props) {
 
   return (
     <div
-      className="modal-backdrop"
+      className={`modal-backdrop${variant === 'sheet' ? ' modal-backdrop--sheet' : ''}`}
       data-testid="modal-backdrop"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onCloseRef.current();
@@ -70,7 +72,7 @@ export function Modal({ titleId, onClose, children }: Props) {
       onKeyDown={onKeyDown}
     >
       <div
-        className="modal"
+        className={`modal${variant === 'sheet' ? ' modal--sheet' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

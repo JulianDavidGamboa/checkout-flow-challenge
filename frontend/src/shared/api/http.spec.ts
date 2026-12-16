@@ -1,5 +1,5 @@
 import { jsonResponse, textResponse } from '../../test-support/http';
-import { ApiError, getJson } from './http';
+import { ApiError, getJson, postJson } from './http';
 
 const response = jsonResponse;
 
@@ -57,5 +57,43 @@ describe('getJson', () => {
     const fetchFn = jest.fn().mockRejectedValue(abort);
 
     await expect(getJson('http://api.test/x', fetchFn)).rejects.toBe(abort);
+  });
+});
+
+describe('postJson', () => {
+  it('sends the body as JSON and returns the parsed answer', async () => {
+    const fetchFn = jest.fn().mockReturnValue(jsonResponse({ id: 'tx-1' }, 201));
+
+    const result = await postJson('http://api.test/transactions', { quantity: 1 }, fetchFn);
+
+    expect(result).toEqual({ id: 'tx-1' });
+    expect(fetchFn).toHaveBeenCalledWith('http://api.test/transactions', {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: '{"quantity":1}',
+      signal: undefined,
+    });
+  });
+
+  it('turns an error answer into an ApiError carrying the server code', async () => {
+    const fetchFn = jest
+      .fn()
+      .mockReturnValue(jsonResponse({ code: 'STOCK_INSUFFICIENT', message: 'Only 1 left' }, 409));
+
+    await expect(postJson('http://api.test/x', {}, fetchFn)).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 409,
+      code: 'STOCK_INSUFFICIENT',
+      message: 'Only 1 left',
+    });
+  });
+
+  it('reports an unreachable server in plain words', async () => {
+    const fetchFn = jest.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+
+    await expect(postJson('http://api.test/x', {}, fetchFn)).rejects.toMatchObject({
+      status: 0,
+      message: 'Could not reach the server. Check your connection and try again.',
+    });
   });
 });

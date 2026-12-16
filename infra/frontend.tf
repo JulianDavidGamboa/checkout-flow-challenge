@@ -94,7 +94,7 @@ resource "aws_cloudfront_function" "spa" {
   code    = <<-JS
     function handler(event) {
       var request = event.request;
-      if (request.uri.indexOf('.') === -1) request.uri = '/index.html';
+      if (!/\.[A-Za-z0-9]+$/.test(request.uri)) request.uri = '/index.html';
       return request;
     }
   JS

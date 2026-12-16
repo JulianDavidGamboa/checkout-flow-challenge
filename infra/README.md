@@ -73,6 +73,8 @@ aws cloudfront create-invalidation --distribution-id "$(terraform output -raw di
 echo "$SITE"
 ```
 
+The instance boots before its SSM parameters exist (they depend on the CloudFront domain, which depends on the instance), so its first automatic release is skipped on purpose; the SSM command above is the first real release.
+
 `release.sh` runs `prisma migrate deploy` and the idempotent seed against RDS (TLS on), then restarts the
 container with `DATABASE_SSL=verify` and the RDS CA bundle. Secrets are read from SSM at run time and never
 written to disk.

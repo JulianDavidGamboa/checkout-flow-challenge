@@ -36,6 +36,8 @@ export function configureApp(
   app.enableCors({
     origin: allowedOrigins,
     methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+    // Lets the browser (and our frontend) read the id to quote in a bug report.
+    exposedHeaders: ['X-Request-Id'],
   });
   app.useGlobalPipes(
     new ValidationPipe({

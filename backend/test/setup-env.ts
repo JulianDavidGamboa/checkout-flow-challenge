@@ -7,3 +7,4 @@ process.env.PAYMENT_PUBLIC_KEY = 'pub_test_key';
 process.env.PAYMENT_PRIVATE_KEY = 'prv_test_key';
 process.env.PAYMENT_INTEGRITY_SECRET = 'integrity_test_secret';
 process.env.PAYMENT_EVENTS_SECRET = 'events_test_secret';
+process.env.LOG_LEVEL = 'silent';

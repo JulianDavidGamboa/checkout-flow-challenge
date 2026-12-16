@@ -134,8 +134,7 @@ PAYMENT_API_URL=... PAYMENT_PUBLIC_KEY=... PAYMENT_PRIVATE_KEY=... PAYMENT_INTEG
 docker compose up -d db                       # database only (local development)
 
 # Whole stack in containers: Postgres, one-shot migrate + seed, API, web
-export PAYMENT_API_URL=...                    # provider sandbox, e.g. https://<host>/v1
-export PAYMENT_API_ORIGIN=...                 # scheme + host of the line above (no path), used by the web CSP
+export PAYMENT_API_URL=...                    # provider sandbox, e.g. https://<host>/v1 (the web CSP origin is derived from it)
 export PAYMENT_PUBLIC_KEY=... PAYMENT_PRIVATE_KEY=... PAYMENT_INTEGRITY_SECRET=... PAYMENT_EVENTS_SECRET=...
 docker compose --profile app up --build       # app: http://localhost:8080  api: http://localhost:3000/docs
 ```

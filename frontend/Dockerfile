@@ -19,10 +19,11 @@ RUN npm run build
 
 # ---- runtime: unprivileged nginx serving static files with security headers ----
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
-# The CSP needs the origins the browser may call; pass them at `docker run -e`.
+# The CSP must allow the origins the browser calls. Set API_ORIGIN and PAYMENT_API_URL at `docker run -e`;
+# the payment origin is derived from the URL. Without PAYMENT_API_URL the CSP blocks the provider on purpose.
 ENV API_ORIGIN=http://localhost:3000 \
-    PAYMENT_API_ORIGIN=https://sandbox.example.invalid \
     NGINX_ENVSUBST_FILTER='^(API|PAYMENT_API)_ORIGIN$'
+COPY --chmod=755 nginx/19-payment-origin.envsh /docker-entrypoint.d/19-payment-origin.envsh
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080

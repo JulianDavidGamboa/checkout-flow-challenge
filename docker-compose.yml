@@ -17,8 +17,7 @@ services:
       retries: 10
 
   # ---- Full stack in containers: `docker compose --profile app up --build` ----
-  # Provider settings come from your shell or a root .env (git-ignored); see the README. PAYMENT_API_ORIGIN is
-  # the scheme and host of PAYMENT_API_URL (no path): the web container's CSP allows the browser to call it.
+  # Provider settings come from your shell or a root .env (git-ignored); see the README.
   setup:
     profiles: [app]
     build: ./backend
@@ -64,7 +63,7 @@ services:
       - '8080:8080'
     environment:
       API_ORIGIN: http://localhost:3000
-      PAYMENT_API_ORIGIN: ${PAYMENT_API_ORIGIN:-}
+      PAYMENT_API_URL: ${PAYMENT_API_URL:-}
     depends_on:
       - api
 

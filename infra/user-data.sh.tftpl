@@ -1,0 +1,51 @@
+#!/bin/bash
+set -euo pipefail
+
+dnf install -y docker
+systemctl enable --now docker
+
+mkdir -p /opt/checkout
+curl -fsSL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o /opt/checkout/rds-ca.pem
+
+# Re-runnable release script: CI invokes it through SSM Run Command after pushing a new image.
+# Secrets are read from SSM at run time, never written to disk or to user data.
+cat > /opt/checkout/release.sh <<'RELEASE'
+#!/bin/bash
+set -euo pipefail
+REGION=${region}
+NAME=${name}
+IMAGE=${registry}:latest
+
+param() { aws ssm get-parameter --region "$REGION" --with-decryption --name "/$NAME/$1" --query Parameter.Value --output text; }
+
+aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "$${IMAGE%%/*}"
+docker pull "$IMAGE"
+
+DB_PASS=$(param database_password)
+DB_HOST=$(param database_host)
+export DATABASE_URL="postgresql://checkout:$${DB_PASS}@$${DB_HOST}:5432/checkout"
+
+# Schema engine and seed: TLS is on, the RDS CA bundle is trusted.
+docker run --rm -e DATABASE_URL="$DATABASE_URL?sslmode=require" -e NODE_EXTRA_CA_CERTS=/certs/rds-ca.pem \
+  -v /opt/checkout/rds-ca.pem:/certs/rds-ca.pem:ro "$IMAGE" \
+  sh -c 'npx prisma migrate deploy && node dist/infrastructure/prisma/seed.js'
+
+docker rm -f api 2>/dev/null || true
+docker run -d --name api --restart unless-stopped -p 80:3000 \
+  -e NODE_ENV=production \
+  -e DATABASE_URL="$DATABASE_URL" \
+  -e DATABASE_SSL=verify -e DATABASE_SSL_CA_PATH=/certs/rds-ca.pem \
+  -e CORS_ORIGINS="$(param cors_origin)" \
+  -e TRUST_PROXY_HOPS=1 \
+  -e PAYMENT_API_URL="$(param payment_api_url)" \
+  -e PAYMENT_PUBLIC_KEY="$(param payment_public_key)" \
+  -e PAYMENT_PRIVATE_KEY="$(param payment_private_key)" \
+  -e PAYMENT_INTEGRITY_SECRET="$(param payment_integrity_secret)" \
+  -e PAYMENT_EVENTS_SECRET="$(param payment_events_secret)" \
+  -v /opt/checkout/rds-ca.pem:/certs/rds-ca.pem:ro \
+  "$IMAGE"
+RELEASE
+chmod 750 /opt/checkout/release.sh
+
+# First boot: the image may not exist yet (CI pushes it later); that is not an error.
+/opt/checkout/release.sh || echo "release skipped: push an image to ECR and re-run it"

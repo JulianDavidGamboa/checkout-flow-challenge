@@ -11,3 +11,5 @@ coverage/
 *.tfstate*
 .claude/settings.local.json
 .atl/
+*.tfvars
+*.tfvars.json

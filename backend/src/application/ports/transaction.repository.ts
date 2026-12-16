@@ -29,6 +29,7 @@ export type ApprovedSettlement =
 export interface TransactionRepository {
   createPending(input: NewTransaction): Promise<Transaction>;
   findById(id: string): Promise<Transaction | null>;
+  findByReference(reference: string): Promise<Transaction | null>;
 
   /**
    * Atomically claims the right to charge. Succeeds only while the transaction is PENDING, has no

@@ -5,6 +5,7 @@ const paymentEnv = {
   PAYMENT_PUBLIC_KEY: 'pub_key',
   PAYMENT_PRIVATE_KEY: 'prv_key',
   PAYMENT_INTEGRITY_SECRET: 'secret',
+  PAYMENT_EVENTS_SECRET: 'events_secret',
 };
 
 const validEnv = {

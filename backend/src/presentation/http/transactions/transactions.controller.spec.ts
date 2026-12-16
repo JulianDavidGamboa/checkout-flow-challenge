@@ -8,6 +8,7 @@ import { PRODUCT_REPOSITORY } from '../../../application/ports/product.repositor
 import { REFERENCE_GENERATOR } from '../../../application/ports/reference-generator';
 import { TRANSACTION_REPOSITORY } from '../../../application/ports/transaction.repository';
 import { PRICING_CONFIG } from '../../../application/shared/pricing-config';
+import { PAYMENT_EVENT_VERIFIER } from '../../../application/ports/payment-event-verifier';
 import { PAYMENT_SETTINGS } from '../../../application/use-cases/pay-transaction.use-case';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import {
@@ -22,6 +23,7 @@ import {
   PRICING,
 } from '../../../test-support/transaction.fixtures';
 import { FakePaymentGateway } from '../../../test-support/fake-payment.gateway';
+import { FakeEventVerifier } from '../../../test-support/fake-event.verifier';
 import { configureApp } from '../configure-app';
 import { TransactionsModule } from './transactions.module';
 
@@ -70,6 +72,8 @@ describe('Transactions & customers (HTTP)', () => {
       .useValue(new FakePaymentGateway())
       .overrideProvider(PAYMENT_SETTINGS)
       .useValue({ poll: { attempts: 1, intervalMs: 0 }, claimTtlMs: 60000 })
+      .overrideProvider(PAYMENT_EVENT_VERIFIER)
+      .useValue(new FakeEventVerifier())
       .compile();
     app = moduleRef.createNestApplication();
     configureApp(app, []);

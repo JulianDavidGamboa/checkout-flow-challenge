@@ -55,6 +55,11 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   PAYMENT_INTEGRITY_SECRET: string;
 
+  /** Secret that signs provider events. Distinct from the keys and the integrity secret. */
+  @IsString()
+  @IsNotEmpty()
+  PAYMENT_EVENTS_SECRET: string;
+
   @IsInt()
   @Min(100)
   PAYMENT_TIMEOUT_MS: number = 10000;

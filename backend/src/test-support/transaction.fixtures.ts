@@ -95,6 +95,12 @@ export class InMemoryTransactionRepository implements TransactionRepository {
     return Promise.resolve(this.transactions.find((t) => t.id === id) ?? null);
   }
 
+  findByReference(reference: string): Promise<Transaction | null> {
+    return Promise.resolve(
+      this.transactions.find((t) => t.reference === reference) ?? null,
+    );
+  }
+
   claimForPayment(id: string, staleAfterMs: number): Promise<boolean> {
     const tx = this.transactions.find((t) => t.id === id);
     const startedAt = this.claims.get(id);

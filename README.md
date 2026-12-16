@@ -58,6 +58,7 @@ npm run test:cov                 # unit tests + coverage (threshold: 80%)
 | `PAYMENT_PUBLIC_KEY`       | `pub_...`                                                | required (acceptance tokens)                                      |
 | `PAYMENT_PRIVATE_KEY`      | `prv_...`                                                | required, server only (charges, status reads)                     |
 | `PAYMENT_INTEGRITY_SECRET` | `..._integrity_...`                                      | required, server only (transaction signature)                     |
+| `PAYMENT_EVENTS_SECRET`    | `..._events_...`                                         | required, server only (verifies provider events)                  |
 | `PAYMENT_TIMEOUT_MS`       | `10000`                                                  | optional, per provider call                                       |
 | `PAYMENT_POLL_ATTEMPTS`    | `8`                                                      | optional, status reads after a charge before answering `PENDING`  |
 | `PAYMENT_POLL_INTERVAL_MS` | `1000`                                                   | optional, wait between status reads                               |
@@ -119,6 +120,7 @@ Base path `/api/v1`. Swagger link is added with the API hardening task.
 | POST   | `/transactions`         | Create a PENDING transaction; amounts are computed server-side (409 no stock, 422 invalid)                                      |
 | GET    | `/transactions/:id`     | Transaction status and amounts (404 / 400)                                                                                      |
 | GET    | `/payments/acceptance`  | Fresh single-use acceptance tokens and document links (502 if the provider is down)                                             |
+| POST   | `/webhooks/payment`     | Provider event. Signature-verified; always 200 for a valid event, 401 bad signature, 422 malformed                              |
 | POST   | `/transactions/:id/pay` | Charge a card token. Idempotent. 200 final status, 202 still `PENDING`, 409 no stock, 422 provider rejection, 502 provider down |
 
 ## Test coverage

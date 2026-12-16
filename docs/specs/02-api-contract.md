@@ -12,8 +12,7 @@ Money in cents (integers). Swagger served at `/docs`.
 | GET | `/transactions/:id` | Read status (used for refresh recovery) | 200 | 404 |
 | GET | `/payments/acceptance` | Fresh single-use acceptance tokens + document links (call once per payment attempt) | 200 | 502 |
 | POST | `/transactions/:id/pay` | Pay with `{ cardToken, acceptanceToken, personalDataAuthToken, installments }` | 200 | 404, 409 not pending, 422, 502 provider |
-| PATCH | `/transactions/:id/status` | Internal reconcile (provider status → local) — or via webhook only | 200 | 404, 409 |
-| POST | `/webhooks/payment` | Provider event, signature-verified (events secret) | 200 | 401 |
+| POST | `/webhooks/payment` | Provider event, signature-verified (events secret) | 200 | 401, 422 |
 | GET | `/deliveries/:id` | Delivery of a transaction | 200 | 404 |
 | GET | `/health` | Liveness | 200 | — |
 
@@ -49,3 +48,13 @@ Response: the transaction fields above plus `deliveryId` (set only when `APPROVE
 ## State machine
 
 `PENDING → APPROVED | DECLINED | ERROR`. No other transitions. Terminal states are immutable.
+
+## Webhook `POST /webhooks/payment`
+
+Reconciles transactions the synchronous flow left `PENDING` (and corrects nothing else: a final transaction is never changed).
+
+- Public endpoint, authenticated only by the event checksum: `sha256(values of signature.properties from data, in the listed order + timestamp + events secret)`, uppercase hex, compared in constant time against `signature.checksum` and, when sent, the `X-Event-Checksum` header. The property list is read from each event, never hard coded.
+- `401 EVENT_SIGNATURE_INVALID` bad or missing checksum; `422 EVENT_MALFORMED` unusable body. Nothing is written in either case.
+- A verified event is always answered `200 { "received": true }`, even when ignored (not final, unknown reference, other event type, amount different from what we charged), because the provider retries anything that is not a 200.
+- The transaction is matched by `reference` (the event can arrive before the provider id is stored). Approval, stock decrement and delivery use the same code as the pay endpoint, so whichever arrives second finds the work done.
+- `VOIDED` and unknown statuses map to `ERROR` and, like every event, cannot change a transaction that is already final.

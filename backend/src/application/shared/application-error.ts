@@ -14,7 +14,9 @@ export type ApplicationErrorCode =
   | 'INVALID_STATE'
   | 'PAYMENT_IN_PROGRESS'
   | 'PAYMENT_REJECTED'
-  | 'PAYMENT_PROVIDER_UNAVAILABLE';
+  | 'PAYMENT_PROVIDER_UNAVAILABLE'
+  | 'EVENT_SIGNATURE_INVALID'
+  | 'EVENT_MALFORMED';
 
 export interface ApplicationError {
   readonly code: ApplicationErrorCode;

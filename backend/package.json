@@ -22,7 +22,8 @@
     "db:seed": "prisma db seed",
     "postinstall": "prisma generate",
     "db:migrate:deploy": "prisma migrate deploy",
-    "db:seed:prod": "node dist/infrastructure/prisma/seed.js"
+    "db:seed:prod": "node dist/infrastructure/prisma/seed.js",
+    "smoke:payment": "node dist/infrastructure/payment/sandbox-smoke.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -86,7 +87,8 @@
       "!**/generated/**",
       "!test-support/**",
       "!infrastructure/prisma/prisma.service.ts",
-      "!infrastructure/prisma/seed.ts"
+      "!infrastructure/prisma/seed.ts",
+      "!infrastructure/payment/sandbox-smoke.ts"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",

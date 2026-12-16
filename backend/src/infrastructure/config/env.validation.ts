@@ -6,6 +6,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUrl,
   Max,
   Min,
   validateSync,
@@ -38,6 +39,25 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1)
   DATABASE_POOL_MAX: number = 10;
+
+  @IsUrl({ require_tld: false })
+  PAYMENT_API_URL: string;
+
+  @IsString()
+  @IsNotEmpty()
+  PAYMENT_PUBLIC_KEY: string;
+
+  @IsString()
+  @IsNotEmpty()
+  PAYMENT_PRIVATE_KEY: string;
+
+  @IsString()
+  @IsNotEmpty()
+  PAYMENT_INTEGRITY_SECRET: string;
+
+  @IsInt()
+  @Min(100)
+  PAYMENT_TIMEOUT_MS: number = 10000;
 
   @IsInt()
   @Min(0)

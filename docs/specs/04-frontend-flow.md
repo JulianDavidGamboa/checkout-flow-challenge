@@ -61,3 +61,23 @@ Approved: `4242 4242 4242 4242`. Declined: `4111 1111 1111 1111`. Any future exp
   only "Back to products".
 - The Pay button is rendered but disabled: `SummaryBackdrop` takes an optional `onPay`, which T2.4 wires
   together with the acceptance checkboxes and tokenization.
+
+## Implementation notes (T2.4)
+
+- **Pay is enabled only when** both acceptances are ticked, a fresh token pair is loaded, the card is still in
+  memory and no attempt is running. The pair is fetched when the summary opens (once, StrictMode-safe).
+- **Attempt**: tokenize the card in the browser (`POST <provider>/tokens/cards`, public key) → `POST
+  /transactions/:id/pay` with the card token and both acceptance tokens → any answer (`APPROVED`, `DECLINED`,
+  `ERROR`, or `PENDING` on 202) clears the card and moves to `RESULT`.
+- **Double click**: a `condition` on the thunk drops a second submit while one is in flight (mutation-checked
+  in the slice spec); the button also shows "Processing…" and Cancel/Escape are disabled meanwhile.
+- **Retry**: the card stays in the vault until the payment settles, because a retryable failure needs a new card
+  token. If the failure happened at the pay call, a new token pair is fetched (they are single use) and the
+  customer's ticks are kept: the documents are the same ones they already accepted. If tokenization failed,
+  nothing was spent and the pair is kept. The server's `pay` is idempotent, so retrying never charges twice.
+- Errors that retrying cannot fix (`STOCK_INSUFFICIENT`, ...) leave Pay disabled and Cancel available.
+- Provider error text is never shown: a refused card becomes a fixed message, because the provider's text can
+  echo the card number.
+- After a refresh the card is gone by design: the summary offers "Enter card again", which reopens the form with
+  the delivery kept and creates a new transaction after it (the old `PENDING` one expires).
+- The result screen is still the T2.5 placeholder; it only prints the status.

@@ -50,6 +50,14 @@ grep -q 'nginx-unprivileged' frontend/Dockerfile \
   && pass "web image uses unprivileged nginx" || fail "frontend/Dockerfile no longer uses nginx-unprivileged"
 grep -q 'Content-Security-Policy' frontend/nginx/default.conf.template \
   && pass "web server sends a Content-Security-Policy" || fail "CSP header missing from the nginx template"
+grep -q 'http_tokens *= *"required"' infra/backend-host.tf \
+  && pass "backend host enforces IMDSv2" || fail "infra/backend-host.tf must require IMDSv2 (http_tokens = required)"
+grep -q 'publicly_accessible *= *false' infra/database.tf && grep -q 'rds.force_ssl' infra/database.tf \
+  && pass "database is private and rejects plain-text connections" || fail "infra/database.tf: keep publicly_accessible = false and rds.force_ssl"
+grep -q 'block_public_policy *= *true' infra/frontend.tf && grep -q 'strict_transport_security' infra/frontend.tf \
+  && pass "bucket is private and CloudFront sends HSTS" || fail "infra/frontend.tf: keep the public access block and the HSTS header"
+tfsecrets=$(git ls-files | grep -E '\.tfvars($|\.json$)|\.tfstate')
+[ -z "$tfsecrets" ] && pass "no Terraform variable or state file is tracked" || fail "tracked Terraform secrets/state" "$tfsecrets"
 tracked=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env\.example$')
 [ -z "$tracked" ] && pass "no .env file is tracked" || fail "tracked env file" "$tracked"
 

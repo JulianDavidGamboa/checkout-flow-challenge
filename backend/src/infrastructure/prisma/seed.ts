@@ -1,5 +1,9 @@
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../src/infrastructure/prisma/generated/client';
+import {
+  databaseSettingsFromEnv,
+  toPgPoolConfig,
+} from '../config/database.config';
+import { PrismaClient } from './generated/client';
 
 const img = (seed: string) => `https://picsum.photos/seed/${seed}/600/600`;
 
@@ -59,7 +63,7 @@ const products = [
 
 async function main(): Promise<void> {
   const prisma = new PrismaClient({
-    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+    adapter: new PrismaPg(toPgPoolConfig(databaseSettingsFromEnv(process.env))),
   });
   try {
     for (const product of products) {

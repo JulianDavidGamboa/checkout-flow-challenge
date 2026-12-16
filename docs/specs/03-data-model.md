@@ -7,6 +7,7 @@ transactions  id uuid PK, reference UNIQUE, product_id FK, customer_id FK, quant
               product_amount_cents, base_fee_cents, delivery_fee_cents, total_cents,
               currency char(3) default 'COP', status enum(PENDING, APPROVED, DECLINED, ERROR),
               provider_transaction_id NULL, provider_status NULL, failure_reason NULL,
+              delivery_address, delivery_city, delivery_region, delivery_notes,
               created_at, updated_at
 deliveries    id uuid PK, transaction_id FK UNIQUE, customer_id FK, product_id FK, quantity,
               address, city, region, notes, status enum(ASSIGNED), created_at
@@ -16,7 +17,8 @@ Relations: customer 1—N transactions; product 1—N transactions; transaction 
 
 Rules:
 - Never store PAN, CVC, expiry, or the card token. Only provider transaction id + status.
-- `delivery` is created only for APPROVED transactions (R8).
+- The delivery address entered before paying is stored on the transaction (`delivery_*` columns). The `deliveries` row is created only for APPROVED transactions (R8) and copies it.
+- DB CHECKs: `quantity > 0`, amounts `>= 0`, `total_cents = product + base fee + delivery fee`.
 - Seed: 4-6 dummy products with varied stock (include one with stock 1 and one with 0 for edge cases).
 - Stock update is a single conditional statement inside the same DB transaction as the status update.
 

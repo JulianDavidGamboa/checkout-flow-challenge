@@ -10,7 +10,7 @@ Each task = one feature branch + PR. Tick only after `/verify-task` passes. Spec
 ## Phase 1 — Backend
 - [x] T1.1 `feat/domain-core` — Money, Result/ROP helpers, Transaction state machine, fee calculation. Tests first. (R17, R18, R13)
 - [x] T1.2 `feat/products` — schema, migration, seed, `GET /products(/:id)`. (R1, R12)
-- [ ] T1.3 `feat/customers-transactions` — create PENDING (stock check, server amounts), `GET /transactions/:id`. (R6, R13)
+- [x] T1.3 `feat/customers-transactions` — create PENDING (stock check, server amounts), `GET /transactions/:id`. (R6, R13)
 - [ ] T1.4 `feat/payment-gateway` — provider adapter (acceptance token, charge, poll), signature, fake for tests. (R7, R14)
 - [ ] T1.5 `feat/pay-transaction` — pay use case: idempotent, finalize (update tx, create delivery, atomic stock). (R8, R15)
 - [ ] T1.6 `feat/webhook-and-hardening` — webhook verify, rate limit, error mapping, Swagger. (R16, R22)

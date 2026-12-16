@@ -6,12 +6,15 @@ import { makeStore } from './app/store';
 import { saveDelivery, startCheckout } from './features/checkout/checkoutSlice';
 import { emptyDelivery } from './features/checkout/delivery/deliveryValidation';
 import { FakeProductsApi, makeProduct } from './test-support/products';
+import { FakeTransactionsApi, makeTransaction } from './test-support/transactions';
 
 function renderApp(prepare: (store: ReturnType<typeof makeStore>['store']) => void = () => {}) {
   localStorage.clear();
   const api = new FakeProductsApi();
   api.outcomes.push([makeProduct({ id: 'p-1' })]);
-  const { store } = makeStore({ productsApi: api });
+  const transactions = new FakeTransactionsApi();
+  transactions.createOutcomes.push(makeTransaction());
+  const { store } = makeStore({ productsApi: api, transactionsApi: transactions });
   prepare(store);
   render(
     <Provider store={store}>
@@ -66,16 +69,38 @@ describe('App', () => {
     expect(await screen.findByText('Wireless Headphones', { selector: 'p' })).toBeInTheDocument();
   });
 
-  it('shows the next step once the delivery is saved, and can go back to the products', async () => {
+  it('shows the order summary over the products once the delivery is saved', async () => {
+    renderApp((s) => {
+      s.dispatch(startCheckout({ productId: 'p-1', quantity: 1 }));
+      s.dispatch(saveDelivery({ ...emptyDelivery, fullName: 'Ana Perez' }));
+    });
+
+    await screen.findByRole('button', { name: /^pay/i });
+    expect(screen.getByRole('dialog', { name: 'Order summary' })).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveAttribute('inert');
+  });
+
+  it('can leave the summary and go back to the products', async () => {
     const store = renderApp((s) => {
       s.dispatch(startCheckout({ productId: 'p-1', quantity: 1 }));
       s.dispatch(saveDelivery({ ...emptyDelivery, fullName: 'Ana Perez' }));
     });
 
+    await userEvent.click(await screen.findByRole('button', { name: /cancel/i }));
+
+    expect(store.getState().checkout.step).toBe('PRODUCT');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: /products/i })).toBeInTheDocument();
+  });
+
+  it('shows the result placeholder once the payment is settled', async () => {
+    const store = renderApp((s) => {
+      s.dispatch(startCheckout({ productId: 'p-1', quantity: 1 }));
+      s.dispatch({ type: 'checkout/showResult' });
+    });
+
     await userEvent.click(screen.getByRole('button', { name: /back to products/i }));
 
     expect(store.getState().checkout.step).toBe('PRODUCT');
-    expect(await screen.findByRole('list', { name: /products/i })).toBeInTheDocument();
   });
 });

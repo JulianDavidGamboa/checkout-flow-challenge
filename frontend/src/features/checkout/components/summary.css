@@ -1,0 +1,128 @@
+/* The summary is a sheet: it rises from the bottom on phones, sits centred on wide screens. */
+.modal-backdrop--sheet {
+  align-items: flex-end;
+}
+
+.modal--sheet {
+  height: auto;
+  max-height: 92dvh;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+@media (min-width: 40rem) {
+  .modal-backdrop--sheet {
+    align-items: center;
+  }
+
+  .modal--sheet {
+    width: min(100%, 28rem);
+    border-radius: var(--radius);
+  }
+}
+
+.summary {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.summary__header {
+  padding: 1rem 1rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.summary__title {
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.summary__body {
+  flex: 1;
+  min-height: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.summary__rows {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+}
+
+.summary__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.summary__row dt {
+  color: var(--muted);
+}
+
+.summary__row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.summary__row--total {
+  margin-top: 0.25rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.25rem;
+}
+
+.summary__row--total dt {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.summary__row--total dd {
+  font-weight: 700;
+}
+
+.summary__place {
+  display: grid;
+  gap: 0.125rem;
+  margin-top: 1.25rem;
+  padding: 0.875rem 1rem;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.summary__kicker {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.summary__strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.summary__footer {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
+.summary__error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.summary__wait {
+  color: var(--muted);
+}

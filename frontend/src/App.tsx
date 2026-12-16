@@ -1,14 +1,15 @@
 import { useAppSelector } from './app/hooks';
 import { CheckoutModal } from './features/checkout/components/CheckoutModal';
+import { SummaryStep } from './features/checkout/components/SummaryStep';
 import { CheckoutPlaceholder } from './features/checkout/CheckoutPlaceholder';
 import { selectCheckoutStep } from './features/checkout/checkoutSlice';
 import { ProductsPage } from './features/products/ProductsPage';
 
 function App() {
   const step = useAppSelector(selectCheckoutStep);
-  const modalOpen = step === 'CARD_DELIVERY';
+  const modalOpen = step === 'CARD_DELIVERY' || step === 'SUMMARY';
 
-  if (step === 'SUMMARY' || step === 'RESULT') {
+  if (step === 'RESULT') {
     return (
       <main>
         <CheckoutPlaceholder />
@@ -22,7 +23,8 @@ function App() {
       <main inert={modalOpen}>
         <ProductsPage />
       </main>
-      {modalOpen && <CheckoutModal />}
+      {step === 'CARD_DELIVERY' && <CheckoutModal />}
+      {step === 'SUMMARY' && <SummaryStep />}
     </>
   );
 }

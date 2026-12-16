@@ -56,6 +56,10 @@ grep -q 'publicly_accessible *= *false' infra/database.tf && grep -q 'rds.force_
   && pass "database is private and rejects plain-text connections" || fail "infra/database.tf: keep publicly_accessible = false and rds.force_ssl"
 grep -q 'block_public_policy *= *true' infra/frontend.tf && grep -q 'strict_transport_security' infra/frontend.tf \
   && pass "bucket is private and CloudFront sends HSTS" || fail "infra/frontend.tf: keep the public access block and the HSTS header"
+wfbad=$(grep -L '^permissions:' .github/workflows/*.yml; grep -ln 'pull_request_target' .github/workflows/*.yml)
+[ -z "$wfbad" ] && pass "workflows declare least-privilege permissions and avoid pull_request_target" || fail "workflow without top-level permissions, or using pull_request_target" "$wfbad"
+grep -q 'refs/heads/main' infra/deploy-role.tf && grep -q 'token.actions.githubusercontent.com:sub' infra/deploy-role.tf \
+  && pass "AWS deploy role is limited to this repository's main branch" || fail "infra/deploy-role.tf must pin the OIDC subject to the main branch"
 tfsecrets=$(git ls-files | grep -E '\.tfvars($|\.json$)|\.tfstate')
 [ -z "$tfsecrets" ] && pass "no Terraform variable or state file is tracked" || fail "tracked Terraform secrets/state" "$tfsecrets"
 tracked=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env\.example$')

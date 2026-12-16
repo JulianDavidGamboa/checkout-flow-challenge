@@ -79,6 +79,29 @@ The instance boots before its SSM parameters exist (they depend on the CloudFron
 container with `DATABASE_SSL=verify` and the RDS CA bundle. Secrets are read from SSM at run time and never
 written to disk.
 
+## Continuous deployment
+
+`.github/workflows/deploy.yml` runs after CI succeeds on `main` and performs the same two steps as above.
+It authenticates with OpenID Connect: `deploy-role.tf` creates a role that only workflows on this repository's
+`main` branch can assume, with permissions limited to this stack's ECR repository, the release command on the
+instance, the bucket and the distribution. No AWS keys are stored in GitHub.
+
+After the first `terraform apply`, add these repository variables (Settings, Secrets and variables, Actions,
+Variables). None of them is a secret, so they are variables, not secrets:
+
+| Variable                                | Value                              |
+| --------------------------------------- | ---------------------------------- |
+| `AWS_DEPLOY_ROLE_ARN`                   | `terraform output deploy_role_arn` |
+| `AWS_REGION`                            | the region you applied to          |
+| `ECR_REPOSITORY`                        | `terraform output ecr_repository`  |
+| `API_INSTANCE_ID`                       | `terraform output api_instance_id` |
+| `WEB_BUCKET`                            | `terraform output web_bucket`      |
+| `DISTRIBUTION_ID`                       | `terraform output distribution_id` |
+| `SITE_URL`                              | `terraform output site_url`        |
+| `PAYMENT_API_URL`, `PAYMENT_PUBLIC_KEY` | the sandbox URL and public key     |
+
+Until `AWS_DEPLOY_ROLE_ARN` exists the deploy workflow is skipped, so CI stays green on a fresh fork.
+
 ## Validate without an AWS account
 
 ```bash

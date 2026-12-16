@@ -1,0 +1,128 @@
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import type { ThunkExtra } from '../../app/extra';
+import { ApiError } from '../../shared/api/http';
+import {
+  cancelCheckout,
+  resetCheckout,
+  showResult,
+  startCheckout,
+  transactionCreated,
+} from './checkoutSlice';
+import type { CheckoutState } from './checkoutSlice';
+import type { Transaction } from './types';
+
+export interface TransactionFailure {
+  message: string;
+  /** Server error code such as STOCK_INSUFFICIENT, so the screen can word its next step. */
+  code: string | null;
+}
+
+export interface TransactionState {
+  status: 'idle' | 'loading' | 'succeeded' | 'failed';
+  data: Transaction | null;
+  error: TransactionFailure | null;
+}
+
+const initialState: TransactionState = { status: 'idle', data: null, error: null };
+
+interface StateShape {
+  checkout: CheckoutState;
+  transaction: TransactionState;
+}
+
+const GENERIC: TransactionFailure = {
+  message: 'Something went wrong preparing your order.',
+  code: null,
+};
+
+/**
+ * Prepares the summary. Resumes the transaction a refresh left behind, or creates one so the
+ * server, not the browser, decides the amounts. Never aborted: cancelling a POST in flight
+ * could leave an order the customer never sees.
+ */
+export const openTransaction = createAsyncThunk<
+  Transaction,
+  void,
+  { state: StateShape; extra: ThunkExtra; rejectValue: TransactionFailure }
+>(
+  'transaction/open',
+  async (_arg, { getState, dispatch, extra, rejectWithValue }) => {
+    const { transactionId, productId, quantity, delivery } = getState().checkout;
+
+    if (transactionId) {
+      try {
+        const existing = await extra.transactionsApi.get(transactionId);
+        if (existing.status !== 'PENDING') dispatch(showResult());
+        return existing;
+      } catch (error) {
+        // Only a vanished transaction is replaced; any other failure must not create a duplicate.
+        if (!(error instanceof ApiError && error.status === 404))
+          return rejectWithValue(describe(error));
+      }
+    }
+
+    if (!productId || !delivery) return rejectWithValue(GENERIC);
+    try {
+      const created = await extra.transactionsApi.create({
+        productId,
+        quantity,
+        customer: { fullName: delivery.fullName, email: delivery.email, phone: delivery.phone },
+        delivery: {
+          address: delivery.address,
+          city: delivery.city,
+          region: delivery.region,
+          notes: delivery.notes,
+        },
+      });
+      dispatch(transactionCreated(created.id));
+      return created;
+    } catch (error) {
+      return rejectWithValue(describe(error));
+    }
+  },
+  {
+    // A second request while one is in flight (React StrictMode mounts effects twice) is dropped.
+    condition: (_arg, { getState }) => {
+      const { checkout, transaction } = getState();
+      if (transaction.status === 'loading') return false;
+      return Boolean(checkout.transactionId) || Boolean(checkout.productId && checkout.delivery);
+    },
+  },
+);
+
+function describe(error: unknown): TransactionFailure {
+  return error instanceof ApiError ? { message: error.message, code: error.code } : GENERIC;
+}
+
+const transactionSlice = createSlice({
+  name: 'transaction',
+  initialState,
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      .addCase(openTransaction.pending, (state) => {
+        state.status = 'loading';
+        state.error = null;
+      })
+      .addCase(openTransaction.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        state.data = action.payload;
+      })
+      .addCase(openTransaction.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload ?? GENERIC;
+      })
+      .addCase(cancelCheckout, () => initialState)
+      .addCase(resetCheckout, () => initialState)
+      .addCase(startCheckout, () => initialState);
+  },
+});
+
+export const selectTransaction = (state: { transaction: TransactionState }) =>
+  state.transaction.data;
+export const selectTransactionStatus = (state: { transaction: TransactionState }) =>
+  state.transaction.status;
+export const selectTransactionError = (state: { transaction: TransactionState }) =>
+  state.transaction.error;
+
+export default transactionSlice.reducer;

@@ -28,52 +28,67 @@ export function ProductsPage() {
   const firstLoad = !hasProducts && (status === 'idle' || status === 'loading');
 
   return (
-    <div className="wrap products-page">
+    <>
       <section className="hero" data-enter>
-        <h1 className="hero__title">Desk gear for your setup</h1>
-        <p className="hero__lead">
-          Pick a product and pay by card. Delivery and fees are shown before you confirm.
-        </p>
+        <div className="hero__inner">
+          <p className="hero__eyebrow">The desk collection</p>
+          <h1 className="hero__title">Desk gear for your setup</h1>
+          <p className="hero__lead">
+            Pick a product and pay by card. Delivery and fees are shown before you confirm.
+          </p>
+          <a className="btn btn--primary btn--inline hero__cta" href="#products">
+            Shop the collection
+          </a>
+          <ul className="hero__points">
+            <li>Pay by card in minutes</li>
+            <li>Delivery fee shown up front</li>
+            <li>Live stock</li>
+          </ul>
+        </div>
       </section>
 
-      {error && (
-        <div className="notice" role="alert">
-          <p className="notice__text">{error}</p>
-          <button
-            className="btn btn--secondary"
-            type="button"
-            onClick={() => void dispatch(fetchProducts())}
-          >
-            Try again
-          </button>
-        </div>
-      )}
+      <div className="wrap products-page" id="products">
+        <h2 className="section-title">All products</h2>
 
-      {firstLoad && (
-        <>
-          <p className="visually-hidden" role="status">
-            Loading products
-          </p>
-          <ProductSkeleton />
-        </>
-      )}
+        {error && (
+          <div className="notice" role="alert">
+            <p className="notice__text">{error}</p>
+            <button
+              className="btn btn--secondary"
+              type="button"
+              onClick={() => void dispatch(fetchProducts())}
+            >
+              Try again
+            </button>
+          </div>
+        )}
 
-      {hasProducts && (
-        <ul className="product-grid" aria-label="Products">
-          {products.map((product) => (
-            <li className="product-grid__item" key={product.id}>
-              <ProductCard
-                product={product}
-                onPay={(productId) => dispatch(startCheckout({ productId, quantity: 1 }))}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+        {firstLoad && (
+          <>
+            <p className="visually-hidden" role="status">
+              Loading products
+            </p>
+            <ProductSkeleton />
+          </>
+        )}
 
-      {!hasProducts && status === 'succeeded' && (
-        <p className="empty">No products available right now. Please check back soon.</p>
-      )}
-    </div>
+        {hasProducts && (
+          <ul className="product-grid" aria-label="Products">
+            {products.map((product) => (
+              <li className="product-grid__item" key={product.id}>
+                <ProductCard
+                  product={product}
+                  onPay={(productId) => dispatch(startCheckout({ productId, quantity: 1 }))}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {!hasProducts && status === 'succeeded' && (
+          <p className="empty">No products available right now. Please check back soon.</p>
+        )}
+      </div>
+    </>
   );
 }

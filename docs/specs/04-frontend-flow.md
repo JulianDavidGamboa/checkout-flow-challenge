@@ -94,3 +94,14 @@ Approved: `4242 4242 4242 4242`. Declined: `4111 1111 1111 1111`. Any future exp
 - **Refresh on RESULT**: the persisted state keeps the step and the transaction id; the outcome itself is read
   again from the server. If the id is unknown (404) the screen offers only "Back to products"; if there is no id
   at all it returns to the products. The card is never restored.
+
+## Implementation notes (storefront design)
+
+- The catalogue reads as a store: a sticky header with the store mark and a "Secure card payment" chip, a dark entry
+  banner with one action ("Shop the collection") and three plain facts, a card grid, and a footer stating that card
+  details go straight to the payment provider.
+- Stock appears as a badge on the picture only when it is low or gone; otherwise as plain text beside the price.
+- The store name lives in one constant (`STORE_NAME` in `shared/ui/StoreChrome.tsx`) and is a placeholder.
+- The header and footer hold nothing interactive, so they stay reachable while a dialog is open without breaking
+  the focus trap.
+- Product photos are still random stand-ins from the seed; real photos are the next visible improvement.

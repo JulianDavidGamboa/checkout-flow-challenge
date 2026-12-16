@@ -4,6 +4,7 @@ import { SummaryStep } from './features/checkout/components/SummaryStep';
 import { selectCheckoutStep } from './features/checkout/checkoutSlice';
 import { ProductsPage } from './features/products/ProductsPage';
 import { ResultStep } from './features/result/ResultStep';
+import { StoreFooter, StoreHeader } from './shared/ui/StoreChrome';
 
 function App() {
   const step = useAppSelector(selectCheckoutStep);
@@ -11,18 +12,24 @@ function App() {
 
   if (step === 'RESULT') {
     return (
-      <main>
-        <ResultStep />
-      </main>
+      <>
+        <StoreHeader />
+        <main>
+          <ResultStep />
+        </main>
+        <StoreFooter />
+      </>
     );
   }
 
   return (
     <>
+      <StoreHeader />
       {/* The catalogue stays behind the modal; inert keeps keyboard and screen readers out of it. */}
       <main inert={modalOpen}>
         <ProductsPage />
       </main>
+      <StoreFooter />
       {step === 'CARD_DELIVERY' && <CheckoutModal />}
       {step === 'SUMMARY' && <SummaryStep />}
     </>

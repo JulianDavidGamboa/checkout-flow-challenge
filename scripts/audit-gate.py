@@ -10,6 +10,12 @@ import sys
 accepted = set(sys.argv[1].split(",")) if len(sys.argv) > 1 and sys.argv[1] else set()
 data = json.load(sys.stdin)  # an unparsable report must fail the check, never pass it
 
+# A registry or network failure yields {"error": ...} with no vulnerabilities key. Reading that as
+# "nothing found" would let the gate pass without having audited anything.
+if "error" in data or "vulnerabilities" not in data:
+    summary = data.get("error", {}).get("summary") if isinstance(data.get("error"), dict) else None
+    sys.exit(f"npm audit returned no report: {summary or 'unexpected output'}")
+
 for name, vuln in data.get("vulnerabilities", {}).items():
     if vuln["severity"] not in ("high", "critical"):
         continue

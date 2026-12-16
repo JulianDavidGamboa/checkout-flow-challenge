@@ -54,7 +54,7 @@ else
   # Accepted advisories are listed, with their reasoning, in docs/security/owasp-review.md.
   ACCEPTED='GHSA-7589-6fvf-x4pw'
   for pkg in backend frontend; do
-    out=$(cd "$pkg" && npm audit --omit=dev --json 2>/dev/null)
+    out=$(cd "$pkg" && timeout 90 npm audit --omit=dev --json 2>/dev/null)
     if bad=$(printf '%s' "$out" | python3 scripts/audit-gate.py "$ACCEPTED" 2>&1); then
       [ -z "$bad" ] && pass "$pkg: no unaccepted high/critical advisories" || fail "$pkg: vulnerable dependency" "$bad"
     else

@@ -27,7 +27,14 @@ Money in cents (integers). Swagger served at `/docs`.
 ```
 Response: `{ id, reference, status: "PENDING", productId, quantity, currency: "COP", amounts: { productCents, baseFeeCents, deliveryFeeCents, totalCents }, createdAt }`. Customer and address are not echoed back.
 
-`POST /transactions/:id/pay` response: `{ id, status: "APPROVED|DECLINED|ERROR", providerTransactionId, deliveryId|null, stock }`.
+`POST /transactions/:id/pay` body: `{ cardToken, acceptanceToken, personalDataAuthToken, installments? }` (`installments` 1-36, default 1; unknown fields rejected with 422).
+Response: the transaction fields above plus `deliveryId` (set only when `APPROVED`).
+
+- **200**: final answer (`APPROVED`, `DECLINED` or `ERROR`).
+- **202**: the provider has not settled within the polling window; status stays `PENDING`. The client re-reads `GET /transactions/:id` (or calls pay again, which resumes polling and never charges twice).
+- **Idempotent**: paying a finished transaction returns the stored result without calling the provider. Concurrent calls are serialized by an atomic claim; the loser gets `409 PAYMENT_IN_PROGRESS` and should retry.
+- **409 STOCK_INSUFFICIENT**: checked before charging, so the customer is never charged for an item that is gone. If the stock disappears between charge and approval, the transaction is stored as `ERROR` with `failureReason = STOCK_UNAVAILABLE_AFTER_PAYMENT` (never oversells; needs a manual refund).
+- **422 PAYMENT_REJECTED** (provider validation, e.g. an already used acceptance token) and **502 PAYMENT_PROVIDER_UNAVAILABLE** leave the transaction `PENDING` and retryable with fresh tokens.
 
 ## Validation rules
 

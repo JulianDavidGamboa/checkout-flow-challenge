@@ -40,6 +40,11 @@ export class PrismaCustomerRepository implements CustomerRepository {
     }
   }
 
+  async findById(id: string): Promise<Customer | null> {
+    const row = await this.prisma.customer.findUnique({ where: { id } });
+    return row ? toDomain(row) : null;
+  }
+
   private async refresh(input: CustomerInput): Promise<Customer> {
     const row = await this.prisma.customer.update({
       where: { email: input.email },

@@ -150,4 +150,22 @@ describe('payment provider variables', () => {
       /PAYMENT_TIMEOUT_MS/,
     );
   });
+
+  it('defaults the polling and claim settings', () => {
+    const env = validateEnv(validEnv);
+
+    expect(env.PAYMENT_POLL_ATTEMPTS).toBe(8);
+    expect(env.PAYMENT_POLL_INTERVAL_MS).toBe(1000);
+    expect(env.PAYMENT_CLAIM_TTL_MS).toBe(60000);
+  });
+
+  it.each([
+    ['PAYMENT_POLL_ATTEMPTS', '0'],
+    ['PAYMENT_POLL_INTERVAL_MS', '-1'],
+    ['PAYMENT_CLAIM_TTL_MS', '10'],
+  ])('rejects an out-of-range %s', (key, value) => {
+    expect(() => validateEnv({ ...validEnv, [key]: value })).toThrow(
+      new RegExp(key),
+    );
+  });
 });

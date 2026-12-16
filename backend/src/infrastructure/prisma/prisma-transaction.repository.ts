@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { TransactionRepository } from '../../application/ports/transaction.repository';
+import type {
+  ApprovedSettlement,
+  SettledOutcome,
+  TransactionRepository,
+  UnsuccessfulOutcome,
+} from '../../application/ports/transaction.repository';
 import { Money } from '../../domain/money/money';
 import type {
   NewTransaction,
@@ -46,6 +51,9 @@ function toDomain(row: TransactionRow): Transaction {
   };
 }
 
+/** Thrown inside a DB transaction to roll it back when the conditional stock update matches no row. */
+class StockUnavailableError extends Error {}
+
 @Injectable()
 export class PrismaTransactionRepository implements TransactionRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -75,5 +83,123 @@ export class PrismaTransactionRepository implements TransactionRepository {
   async findById(id: string): Promise<Transaction | null> {
     const row = await this.prisma.transaction.findUnique({ where: { id } });
     return row ? toDomain(row) : null;
+  }
+
+  async claimForPayment(id: string, staleAfterMs: number): Promise<boolean> {
+    const now = Date.now();
+    const { count } = await this.prisma.transaction.updateMany({
+      where: {
+        id,
+        status: 'PENDING',
+        providerTransactionId: null,
+        OR: [
+          { paymentStartedAt: null },
+          { paymentStartedAt: { lt: new Date(now - staleAfterMs) } },
+        ],
+      },
+      data: { paymentStartedAt: new Date(now) },
+    });
+    return count === 1;
+  }
+
+  async releasePaymentClaim(id: string): Promise<void> {
+    await this.prisma.transaction.updateMany({
+      where: { id, providerTransactionId: null },
+      data: { paymentStartedAt: null },
+    });
+  }
+
+  async attachProviderTransaction(
+    id: string,
+    providerTransactionId: string,
+  ): Promise<void> {
+    await this.prisma.transaction.update({
+      where: { id },
+      data: { providerTransactionId },
+    });
+  }
+
+  async settleApproved(
+    id: string,
+    providerStatus: string,
+  ): Promise<ApprovedSettlement> {
+    try {
+      return await this.prisma.$transaction(async (db) => {
+        const { count } = await db.transaction.updateMany({
+          where: { id, status: 'PENDING' },
+          data: { status: 'APPROVED', providerStatus },
+        });
+        const row = await db.transaction.findUniqueOrThrow({ where: { id } });
+
+        if (count === 0) {
+          const existing = await db.delivery.findUnique({
+            where: { transactionId: id },
+          });
+          return {
+            kind: 'ALREADY_FINAL',
+            transaction: toDomain(row),
+            deliveryId: existing?.id ?? null,
+          } as const;
+        }
+
+        // Atomic guard: never lets stock go negative, even with concurrent approvals.
+        const stock = await db.product.updateMany({
+          where: { id: row.productId, stock: { gte: row.quantity } },
+          data: { stock: { decrement: row.quantity } },
+        });
+        if (stock.count === 0) throw new StockUnavailableError();
+
+        const delivery = await db.delivery.create({
+          data: {
+            transactionId: id,
+            customerId: row.customerId,
+            productId: row.productId,
+            quantity: row.quantity,
+            address: row.deliveryAddress,
+            city: row.deliveryCity,
+            region: row.deliveryRegion,
+            notes: row.deliveryNotes,
+          },
+        });
+        return {
+          kind: 'SETTLED',
+          transaction: toDomain(row),
+          deliveryId: delivery.id,
+        } as const;
+      });
+    } catch (error) {
+      if (error instanceof StockUnavailableError) {
+        return { kind: 'STOCK_UNAVAILABLE' };
+      }
+      throw error;
+    }
+  }
+
+  async settleUnsuccessful(
+    id: string,
+    outcome: UnsuccessfulOutcome,
+  ): Promise<SettledOutcome> {
+    const { count } = await this.prisma.transaction.updateMany({
+      where: { id, status: 'PENDING' },
+      data: {
+        status: outcome.status,
+        providerStatus: outcome.providerStatus,
+        failureReason: outcome.failureReason,
+      },
+    });
+    const row = await this.prisma.transaction.findUniqueOrThrow({
+      where: { id },
+    });
+    return {
+      transaction: toDomain(row),
+      deliveryId: count === 1 ? null : await this.findDeliveryId(id),
+    };
+  }
+
+  async findDeliveryId(transactionId: string): Promise<string | null> {
+    const delivery = await this.prisma.delivery.findUnique({
+      where: { transactionId },
+    });
+    return delivery?.id ?? null;
   }
 }

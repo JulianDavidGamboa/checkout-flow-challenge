@@ -5,6 +5,7 @@ export interface CustomerRepository {
   upsertByEmail(
     input: CustomerInput,
   ): Promise<{ customer: Customer; created: boolean }>;
+  findById(id: string): Promise<Customer | null>;
 }
 
 export const CUSTOMER_REPOSITORY = Symbol('CustomerRepository');

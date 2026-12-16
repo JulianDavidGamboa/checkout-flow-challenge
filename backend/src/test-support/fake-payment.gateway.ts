@@ -33,6 +33,8 @@ export class FakePaymentGateway implements PaymentGateway {
   readonly getResults: Result<ProviderTransaction, GatewayError>[] = [];
   readonly charges: ChargeRequest[] = [];
   getCalls = 0;
+  /** When set, charge() waits for it: lets tests interleave concurrent payments. */
+  chargeGate: Promise<void> | null = null;
 
   getAcceptanceTokens(): AsyncResult<AcceptanceTokens, GatewayError> {
     return Promise.resolve(this.acceptanceResult);

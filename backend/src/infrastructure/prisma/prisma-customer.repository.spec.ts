@@ -79,4 +79,16 @@ describe('PrismaCustomerRepository', () => {
       'db down',
     );
   });
+
+  it('finds a customer by id', async () => {
+    const findUnique = jest
+      .fn()
+      .mockResolvedValueOnce(row)
+      .mockResolvedValueOnce(null);
+    const repo = makeRepo({ findUnique });
+
+    expect(await repo.findById('c-1')).toEqual({ id: 'c-1', ...input });
+    expect(await repo.findById('nope')).toBeNull();
+    expect(findUnique).toHaveBeenCalledWith({ where: { id: 'c-1' } });
+  });
 });

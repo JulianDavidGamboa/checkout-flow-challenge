@@ -1,4 +1,5 @@
 import reducer, {
+  cancelCheckout,
   initialCheckoutState,
   resetCheckout,
   saveDelivery,
@@ -55,5 +56,15 @@ describe('checkoutSlice', () => {
     const dirty = reducer(initialCheckoutState, startCheckout({ productId: 'p-1', quantity: 3 }));
 
     expect(reducer(dirty, resetCheckout())).toEqual(initialCheckoutState);
+  });
+
+  it('cancelCheckout goes back to the products but keeps the delivery draft', () => {
+    let state = reducer(initialCheckoutState, startCheckout({ productId: 'p-1', quantity: 2 }));
+    state = reducer(state, saveDelivery(delivery));
+    state = reducer(state, cancelCheckout());
+
+    expect(state.step).toBe('PRODUCT');
+    expect(state.productId).toBeNull();
+    expect(state.delivery).toEqual(delivery);
   });
 });

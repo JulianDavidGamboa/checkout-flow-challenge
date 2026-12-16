@@ -31,3 +31,17 @@ Approved: `4242 4242 4242 4242`. Declined: `4111 1111 1111 1111`. Any future exp
   CommonJS and, under Vite, its default export arrives wrapped (`storage.getItem is not a function`),
   leaving the app blank behind the `PersistGate`. Jest does not reproduce this; only a real browser does.
   The adapter also tolerates browsers that block storage.
+
+## Implementation notes (T2.2)
+
+- The modal opens over the product page (`CARD_DELIVERY`); the page behind is `inert`. Closing it (Cancel,
+  Escape, click outside) dispatches `cancelCheckout`: back to `PRODUCT`, delivery draft kept.
+- **Where the card lives.** Card values exist only in the form's component state and, after a valid submit, in
+  `features/checkout/card/cardVault` (module memory). The vault is outside Redux and storage, hands the card
+  over once (`take()`), and is cleared on cancel. A refresh therefore loses the card by design. The payment
+  step (T2.4) must `take()` it, tokenize with the public key and not keep it.
+- Validation rules mirror the server DTOs (phone `^3\d{9}$`, name 2-100, address 5-200, ...). Card holder
+  length 2-50 is an assumption: the provider docs do not state a limit.
+- Any card number of 13-19 digits passing Luhn is accepted; VISA/MasterCard only drive the logo. A known brand
+  needs 16 digits. CVC is exactly 3 digits (as in the spec).
+- Errors show on blur or after the first submit; a failed submit focuses the first invalid field.

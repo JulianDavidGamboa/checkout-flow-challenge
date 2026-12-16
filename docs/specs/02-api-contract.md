@@ -1,6 +1,6 @@
 # 02 — API contract (draft)
 
-Base path `/api/v1`. JSON. Errors: `{ "code": "STOCK_INSUFFICIENT", "message": "...", "details": [...] }`.
+Base path `/api/v1`. JSON. Business errors: `{ "code": "STOCK_INSUFFICIENT", "message": "..." }`. Validation errors (422) use `{ message: string[], error, statusCode }`.
 Money in cents (integers). Swagger served at `/docs`.
 
 | Method | Path | Purpose | Success | Errors |
@@ -24,13 +24,14 @@ Money in cents (integers). Swagger served at `/docs`.
   "customer": { "fullName": "...", "email": "...", "phone": "..." },
   "delivery": { "address": "...", "city": "...", "region": "...", "notes": "" } }
 ```
-Response: `{ id, reference, status: "PENDING", amounts: { product, baseFee, deliveryFee, total }, currency: "COP" }`.
+Response: `{ id, reference, status: "PENDING", productId, quantity, currency: "COP", amounts: { productCents, baseFeeCents, deliveryFeeCents, totalCents }, createdAt }`. Customer and address are not echoed back.
 
 `POST /transactions/:id/pay` response: `{ id, status: "APPROVED|DECLINED|ERROR", providerTransactionId, deliveryId|null, stock }`.
 
 ## Validation rules
 
-- `quantity` integer 1..stock, max per order configurable.
+- `quantity` integer 1..stock, max per order configurable (`MAX_ORDER_QUANTITY`, default 10 → 422 `QUANTITY_LIMIT_EXCEEDED`; above stock → 409 `STOCK_INSUFFICIENT`).
+- Strings are trimmed; email is lower-cased so one email maps to one customer.
 - Email RFC-ish, phone Colombian (10 digits, starts with 3) — configurable.
 - `pay` only when status PENDING; repeated call returns the stored result (idempotent, R15).
 - `acceptanceToken`/`cardToken` non-empty; never logged.

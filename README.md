@@ -79,11 +79,14 @@ _TBD — ER diagram added with the schema task._
 
 Base path `/api/v1`. Swagger link is added with the API hardening task.
 
-| Method | Path            | Description                          |
-| ------ | --------------- | ------------------------------------ |
-| GET    | `/health`       | Liveness                             |
-| GET    | `/products`     | List products with stock             |
-| GET    | `/products/:id` | Product detail (404 / 400 on bad id) |
+| Method | Path                | Description                                                                                |
+| ------ | ------------------- | ------------------------------------------------------------------------------------------ |
+| GET    | `/health`           | Liveness                                                                                   |
+| GET    | `/products`         | List products with stock                                                                   |
+| GET    | `/products/:id`     | Product detail (404 / 400 on bad id)                                                       |
+| POST   | `/customers`        | Upsert customer by email (201 new, 200 existing)                                           |
+| POST   | `/transactions`     | Create a PENDING transaction; amounts are computed server-side (409 no stock, 422 invalid) |
+| GET    | `/transactions/:id` | Transaction status and amounts (404 / 400)                                                 |
 
 ## Test coverage
 

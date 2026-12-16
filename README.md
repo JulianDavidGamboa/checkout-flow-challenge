@@ -129,16 +129,27 @@ Base path `/api/v1`. Swagger link is added with the API hardening task.
 With the API running: interactive Swagger UI at `http://localhost:3000/docs` and the raw OpenAPI document at
 `http://localhost:3000/docs-json` (import that URL into Postman or Insomnia to get a ready collection).
 
+## Languages and accessibility
+
+The storefront is available in **English and Spanish**: a switcher in the header, remembered between visits, defaulting
+to the browser language. Texts that come from the server are translated by error code.
+
+Accessibility work targets WCAG 2.2 AA: full keyboard use with a skip link and a focus trap in dialogs, landmarks and a
+tab title that names each step, form errors tied to their fields, the payment outcome announced to screen readers,
+status never conveyed by colour alone, contrast of at least 6:1, and `prefers-reduced-motion` respected. `jest-axe`
+checks every screen in both languages. The app has no audio, video or voice input. Details in
+`docs/specs/04-frontend-flow.md`.
+
 ## Test coverage
 
 | Package  | Statements | Branches | Functions | Lines   |
 | -------- | ---------- | -------- | --------- | ------- |
 | backend  | 98.40 %    | 89.34 %  | 98.34 %   | 98.94 % |
-| frontend | 98.38 %    | 96.12 %  | 97.98 %   | 99.23 % |
+| frontend | 98.55 %    | 95.31 %  | 97.72 %   | 99.31 % |
 
 Backend: 276 tests in 34 suites (`cd backend && npm run test:cov`, Jest fails below 80 % on any metric).
-Frontend: 283 tests in 25 suites (`cd frontend && npm run test:cov`, same 80 % threshold).
-Backend measured after T1.6, frontend after T2.6.
+Frontend: 318 tests in 27 suites (`cd frontend && npm run test:cov`, same 80 % threshold).
+Backend measured after T1.6, frontend after the languages and accessibility work.
 
 Not counted in the backend figures: `main.ts`, Nest `*.module.ts` wiring, `PrismaService`, the seed script, the manual
 sandbox smoke script, the generated Prisma client and test helpers.

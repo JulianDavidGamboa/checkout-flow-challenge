@@ -7,7 +7,7 @@ Money in cents (integers). Swagger UI at `/docs`, OpenAPI JSON at `/docs-json` (
 |--------|------|---------|---------|--------|
 | GET | `/products` | List products with stock | 200 | — |
 | GET | `/products/:id` | Product detail | 200 | 404 |
-| POST | `/customers` | Upsert customer by email | 201 / 200 | 422 |
+| POST | `/customers` | Create a customer, or find the one with that email (never modifies an existing one) | 201 / 200 | 422 |
 | POST | `/transactions` | Create PENDING transaction (product, qty, customer, delivery) | 201 | 404, 409 stock, 422 |
 | GET | `/transactions/:id` | Read status (used for refresh recovery) | 200 | 404 |
 | GET | `/payments/acceptance` | Fresh single-use acceptance tokens + document links (call once per payment attempt) | 200 | 502 |

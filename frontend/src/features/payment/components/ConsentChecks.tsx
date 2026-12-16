@@ -47,8 +47,18 @@ export function ConsentChecks({
   );
 }
 
+/** The URL comes from an API response: only https documents become links, never javascript: or data:. */
+function isHttps(href: string): boolean {
+  try {
+    return new URL(href).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 function DocumentLink({ href, children }: { href: string; children: string }) {
   const { t } = useI18n();
+  if (!isHttps(href)) return <>{children}</>;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer">
       {children}

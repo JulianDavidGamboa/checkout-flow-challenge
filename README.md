@@ -6,11 +6,12 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169e1?logo=postgresql&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-625_passing-brightgreen?logo=jest&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-633_passing-brightgreen?logo=jest&logoColor=white)
 ![Backend coverage](https://img.shields.io/badge/backend_coverage-98%25-brightgreen)
 ![Frontend coverage](https://img.shields.io/badge/frontend_coverage-98%25-brightgreen)
 ![Accessibility](https://img.shields.io/badge/a11y-WCAG_2.2_AA-blue)
 ![Languages](https://img.shields.io/badge/i18n-EN_%7C_ES-orange)
+[![OWASP Top 10](https://img.shields.io/badge/OWASP_Top_10-reviewed_%C2%B7_3_fixed-success)](docs/security/owasp-review.md)
 ![Hexagonal](https://img.shields.io/badge/architecture-hexagonal-informational)
 ![ROP](https://img.shields.io/badge/use_cases-ROP-informational)
 
@@ -25,23 +26,23 @@ provider's sandbox only.
 Where to verify each point of the evaluation rubric, in a couple of minutes. Status is stated honestly: items marked
 **Pending** are scheduled in `docs/specs/06-tasks.md` and not done yet.
 
-| Rubric item                         | Status      | Evidence and how to verify                                                                                                                                                                                                                       |
-| ----------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| README                              | Done        | This file: setup, env vars, API table, Swagger, data model, coverage, security notes.                                                                                                                                                            |
-| Images and no out-of-bounds UI      | Done        | Fixed-ratio image frames reserve space (no layout shift), `width`/`height` set, first picture loaded eagerly, the rest lazy, initials fallback if a picture fails. Checked at 375×667 with no horizontal overflow.                               |
-| Full checkout onboarding            | Done        | Product → card & delivery (modal) → summary (backdrop) → result → product with updated stock. Card validation (Luhn, expiry, CVC), Visa/Mastercard logo detection, fees computed server-side. Frontend tests drive each screen.                  |
-| API working correctly               | Done        | 9 endpoints with DTO validation and correct status codes (table below), idempotent payment, webhook signature check. Swagger at `/docs`. `backend/test/integration` proves the SQL guarantees against a real PostgreSQL.                         |
-| Unit tests above 80 % coverage      | Done        | Backend 98.40 % / frontend 98.55 % statements (see _Test coverage_). Jest enforces the 80 % threshold on every metric.                                                                                                                           |
-| App and API deployed in the cloud   | **Pending** | Docker, AWS infrastructure as code and CI are roadmap tasks T3.1–T3.3. The live demo links above are filled in when they land.                                                                                                                   |
-| Resilience on refresh               | Done        | Step, delivery draft and transaction id survive a refresh (`redux-persist` whitelist). A refresh on the result step re-reads the transaction from the API. Card data is never persisted.                                                         |
-| OWASP, security headers (bonus)     | Partial     | `helmet`, CORS allowlist, rate limiting, DTO whitelist with `forbidNonWhitelisted`, secrets only in env, card data never reaches the backend. HTTPS and CSP/HSTS for the static site arrive with the AWS deployment (pending).                   |
-| Responsive (bonus)                  | Partial     | Mobile first, flexbox and grid, verified at 375×667 and 1440×900. Cross-browser testing is not done yet.                                                                                                                                         |
-| CSS skills (bonus)                  | Done        | Plain CSS with design tokens, grid/flex layout, `aspect-ratio`, `inert`, `prefers-reduced-motion`, dark hero and light storefront. No CSS framework.                                                                                             |
-| Observability                       | Done        | JSON access logs with a request id, no PII, and liveness/readiness probes. See _Observability_.                                                                                                                                                  |
-| Clean code (bonus)                  | Done        | TypeScript strict, lint and prettier clean, small files named by role (`*.use-case.ts`, `*.port.ts`, `*.adapter.ts`, `*.controller.ts`, `*.dto.ts`).                                                                                             |
-| Hexagonal, ports & adapters (bonus) | Done        | `backend/src/{domain,application,infrastructure,presentation}`. `domain/` and `application/` import no Nest or ORM code. Ports in `application/ports`, adapters (Prisma, payment provider) in `infrastructure`. Controllers only translate HTTP. |
-| ROP (bonus)                         | Done        | Every use case returns `Result<T, E>` (`backend/src/domain/shared/result.ts`) and chains steps without throwing; controllers map the error to an HTTP status.                                                                                    |
-| Accessibility and two languages     | Done        | English and Spanish switcher; WCAG 2.2 AA work audited with `jest-axe` and Lighthouse (Accessibility 96 before the badge contrast fix). See _Languages and accessibility_ for the manual checks.                                                 |
+| Rubric item                         | Status      | Evidence and how to verify                                                                                                                                                                                                                                                                                               |
+| ----------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| README                              | Done        | This file: setup, env vars, API table, Swagger, data model, coverage, security notes.                                                                                                                                                                                                                                    |
+| Images and no out-of-bounds UI      | Done        | Fixed-ratio image frames reserve space (no layout shift), `width`/`height` set, first picture loaded eagerly, the rest lazy, initials fallback if a picture fails. Checked at 375×667 with no horizontal overflow.                                                                                                       |
+| Full checkout onboarding            | Done        | Product → card & delivery (modal) → summary (backdrop) → result → product with updated stock. Card validation (Luhn, expiry, CVC), Visa/Mastercard logo detection, fees computed server-side. Frontend tests drive each screen.                                                                                          |
+| API working correctly               | Done        | 9 endpoints with DTO validation and correct status codes (table below), idempotent payment, webhook signature check. Swagger at `/docs`. `backend/test/integration` proves the SQL guarantees against a real PostgreSQL.                                                                                                 |
+| Unit tests above 80 % coverage      | Done        | Backend 98.40 % / frontend 98.55 % statements (see _Test coverage_). Jest enforces the 80 % threshold on every metric.                                                                                                                                                                                                   |
+| App and API deployed in the cloud   | **Pending** | Docker, AWS infrastructure as code and CI are roadmap tasks T3.1–T3.3. The live demo links above are filled in when they land.                                                                                                                                                                                           |
+| Resilience on refresh               | Done        | Step, delivery draft and transaction id survive a refresh (`redux-persist` whitelist). A refresh on the result step re-reads the transaction from the API. Card data is never persisted.                                                                                                                                 |
+| OWASP, security headers (bonus)     | Partial     | Reviewed against the Top 10 (_Security review_), 3 findings fixed, checked on every push. `helmet`, CORS allowlist, rate limiting, DTO whitelist with `forbidNonWhitelisted`, secrets only in env, card data never reaches the backend. HTTPS and CSP/HSTS for the static site arrive with the AWS deployment (pending). |
+| Responsive (bonus)                  | Partial     | Mobile first, flexbox and grid, verified at 375×667 and 1440×900. Cross-browser testing is not done yet.                                                                                                                                                                                                                 |
+| CSS skills (bonus)                  | Done        | Plain CSS with design tokens, grid/flex layout, `aspect-ratio`, `inert`, `prefers-reduced-motion`, dark hero and light storefront. No CSS framework.                                                                                                                                                                     |
+| Observability                       | Done        | JSON access logs with a request id, no PII, and liveness/readiness probes. See _Observability_.                                                                                                                                                                                                                          |
+| Clean code (bonus)                  | Done        | TypeScript strict, lint and prettier clean, small files named by role (`*.use-case.ts`, `*.port.ts`, `*.adapter.ts`, `*.controller.ts`, `*.dto.ts`).                                                                                                                                                                     |
+| Hexagonal, ports & adapters (bonus) | Done        | `backend/src/{domain,application,infrastructure,presentation}`. `domain/` and `application/` import no Nest or ORM code. Ports in `application/ports`, adapters (Prisma, payment provider) in `infrastructure`. Controllers only translate HTTP.                                                                         |
+| ROP (bonus)                         | Done        | Every use case returns `Result<T, E>` (`backend/src/domain/shared/result.ts`) and chains steps without throwing; controllers map the error to an HTTP status.                                                                                                                                                            |
+| Accessibility and two languages     | Done        | English and Spanish switcher; WCAG 2.2 AA work audited with `jest-axe` and Lighthouse (Accessibility 96 before the badge contrast fix). See _Languages and accessibility_ for the manual checks.                                                                                                                         |
 
 ### Run it in five minutes
 
@@ -217,7 +218,7 @@ Base path `/api/v1`. Swagger link is added with the API hardening task.
 | GET    | `/health/ready`         | Readiness: 200 when the database answers, 503 otherwise (no error details leaked)                                               |
 | GET    | `/products`             | List products with stock                                                                                                        |
 | GET    | `/products/:id`         | Product detail (404 / 400 on bad id)                                                                                            |
-| POST   | `/customers`            | Upsert customer by email (201 new, 200 existing)                                                                                |
+| POST   | `/customers`            | Create a customer, or find the one with that email (201 new, 200 existing; existing data is never modified)                     |
 | POST   | `/transactions`         | Create a PENDING transaction; amounts are computed server-side (409 no stock, 422 invalid)                                      |
 | GET    | `/transactions/:id`     | Transaction status and amounts (404 / 400)                                                                                      |
 | GET    | `/payments/acceptance`  | Fresh single-use acceptance tokens and document links (502 if the provider is down)                                             |
@@ -261,15 +262,49 @@ checks every screen in both languages. The app has no audio, video or voice inpu
 }
 ```
 
+## Security review (OWASP Top 10)
+
+The code was reviewed against the OWASP Top 10 (2021), category by category, with `npm audit`, targeted searches for
+dangerous sinks and secrets, and a runtime check of the built API. Full report: [`docs/security/owasp-review.md`](docs/security/owasp-review.md).
+
+**Fixed during the review (each with a regression test):**
+
+- `POST /customers` is unauthenticated and used to overwrite the name and phone of an existing email. It now never
+  modifies or returns stored data (A01/A04).
+- The provider tokens in `POST /transactions/:id/pay` had no length limit; each is capped at 512 characters (A04/A05).
+- Document links that come from an API response are rendered only when they are `https:` URLs (A03).
+
+| Id  | Category                          | Status  | Main control                                                                           |
+| --- | --------------------------------- | ------- | -------------------------------------------------------------------------------------- |
+| A01 | Broken access control             | Partial | Guest checkout, unguessable UUIDs, no customer data in transaction responses           |
+| A02 | Cryptographic failures            | Pass    | Browser-side card tokenization, constant-time signature check, secrets only in env     |
+| A03 | Injection                         | Pass    | Prisma parameterized queries, DTO whitelist, no unsafe DOM sinks                       |
+| A04 | Insecure design                   | Pass    | Server-side amounts, atomic single charge, rate limits, race-tested stock              |
+| A05 | Security misconfiguration         | Partial | `helmet`, CORS allowlist, validated env. SPA headers (CSP/HSTS) arrive with the deploy |
+| A06 | Vulnerable components             | Partial | `npm audit` on every push; one documented accepted advisory (Prisma CLI, build-time)   |
+| A07 | Identification and authentication | Partial | Signed webhooks; no accounts by design                                                 |
+| A08 | Software and data integrity       | Partial | Lockfiles, signed events; CI gate is roadmap T3.3                                      |
+| A09 | Logging and monitoring            | Pass    | JSON logs with request id, no PII, secrets redacted                                    |
+| A10 | Server-side request forgery       | Pass    | Outbound calls only to the configured provider URL                                     |
+
+"Partial" means the control exists but part of it depends on the cloud deployment or has a documented limitation. This
+is a self-review, not a penetration test or a certification.
+
+**Checked on every push.** `scripts/owasp-check.sh` proves 17 machine-checkable guardrails (no unsafe SQL or DOM sinks,
+helmet and rate limiting present, constant-time checksum, no card data in storage, no committed secrets, no
+vulnerable dependency beyond the accepted one, no provider brand name). It runs automatically on `git push` through a
+Claude Code hook and a git hook (`git config core.hooksPath .githooks`), and the `owasp-check` skill
+(`.claude/skills/owasp-check/SKILL.md`) adds a per-category review of the diff before anything is pushed.
+
 ## Test coverage
 
 | Package  | Statements | Branches | Functions | Lines   |
 | -------- | ---------- | -------- | --------- | ------- |
-| backend  | 98.24 %    | 89.23 %  | 97.44 %   | 98.71 % |
-| frontend | 98.55 %    | 95.31 %  | 97.72 %   | 99.31 % |
+| backend  | 98.25 %    | 89.04 %  | 97.44 %   | 98.72 % |
+| frontend | 98.55 %    | 95.18 %  | 97.73 %   | 99.31 % |
 
-Backend: 307 tests in 38 suites (`cd backend && npm run test:cov`, Jest fails below 80 % on any metric).
-Frontend: 318 tests in 27 suites (`cd frontend && npm run test:cov`, same 80 % threshold).
+Backend: 311 tests in 38 suites (`cd backend && npm run test:cov`, Jest fails below 80 % on any metric).
+Frontend: 322 tests in 27 suites (`cd frontend && npm run test:cov`, same 80 % threshold).
 Backend measured after the observability work, frontend after the languages and accessibility work.
 
 Not counted in the backend figures: `main.ts`, Nest `*.module.ts` wiring, `PrismaService`, the seed script, the manual

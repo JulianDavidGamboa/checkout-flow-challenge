@@ -16,15 +16,20 @@ const toDomain = (row: CustomerRow): Customer => ({
 export class PrismaCustomerRepository implements CustomerRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * Creates the customer, or finds the one that already has this email. An existing row is never
+   * modified and its stored data is never returned: the endpoint is unauthenticated, so nobody has
+   * proven they own the email, and overwriting would let anyone rewrite another person's name and
+   * phone (or read them back). The caller only gets the id, plus the values it just sent.
+   */
   async upsertByEmail(
     input: CustomerInput,
   ): Promise<{ customer: Customer; created: boolean }> {
     const existing = await this.prisma.customer.findUnique({
       where: { email: input.email },
     });
-    if (existing) {
-      return { customer: await this.refresh(input), created: false };
-    }
+    if (existing)
+      return { customer: this.echo(existing.id, input), created: false };
     try {
       const row = await this.prisma.customer.create({ data: input });
       return { customer: toDomain(row), created: true };
@@ -34,7 +39,11 @@ export class PrismaCustomerRepository implements CustomerRepository {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        return { customer: await this.refresh(input), created: false };
+        const winner = await this.prisma.customer.findUnique({
+          where: { email: input.email },
+        });
+        if (winner)
+          return { customer: this.echo(winner.id, input), created: false };
       }
       throw error;
     }
@@ -45,11 +54,7 @@ export class PrismaCustomerRepository implements CustomerRepository {
     return row ? toDomain(row) : null;
   }
 
-  private async refresh(input: CustomerInput): Promise<Customer> {
-    const row = await this.prisma.customer.update({
-      where: { email: input.email },
-      data: { fullName: input.fullName, phone: input.phone },
-    });
-    return toDomain(row);
+  private echo(id: string, input: CustomerInput): Customer {
+    return { id, ...input };
   }
 }

@@ -41,6 +41,18 @@ describe('ConsentChecks', () => {
     }
   });
 
+  it.each([
+    ['javascript:', 'javascript:alert(1)'],
+    ['data:', 'data:text/html,<script>alert(1)</script>'],
+    ['relative', '/steal'],
+    ['garbage', 'not a url'],
+  ])('shows the text without a link when the document URL is %s', (_name, url) => {
+    renderChecks({ termsUrl: url, personalDataUrl: url });
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /terms and conditions/i })).toBeInTheDocument();
+  });
+
   it('reports each change on its own', async () => {
     const { onTermsChange, onPersonalDataChange } = renderChecks();
 

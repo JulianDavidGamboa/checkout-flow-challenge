@@ -38,6 +38,7 @@ const checkoutSlice = createSlice({
     startCheckout(state, action: PayloadAction<{ productId: string; quantity: number }>) {
       state.productId = action.payload.productId;
       state.quantity = action.payload.quantity;
+      state.transactionId = null;
       state.step = 'CARD_DELIVERY';
     },
     saveDelivery(state, action: PayloadAction<DeliveryDraft>) {
@@ -54,6 +55,7 @@ const checkoutSlice = createSlice({
     cancelCheckout(state) {
       state.step = 'PRODUCT';
       state.productId = null;
+      state.transactionId = null;
     },
     resetCheckout() {
       return initialCheckoutState;

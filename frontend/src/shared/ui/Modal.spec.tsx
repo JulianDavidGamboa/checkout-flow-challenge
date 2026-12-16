@@ -45,6 +45,12 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: 'Last' })).toHaveFocus();
   });
 
+  it('is a plain dialog unless asked to be a sheet', () => {
+    render(<Harness />);
+
+    expect(screen.getByRole('dialog')).not.toHaveClass('modal--sheet');
+  });
+
   it('closes on Escape', async () => {
     const onClose = jest.fn();
     render(<Harness onClose={onClose} />);

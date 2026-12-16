@@ -10,6 +10,8 @@ import {
   persistStore,
 } from 'redux-persist';
 import checkoutReducer from '../features/checkout/checkoutSlice';
+import { createTransactionsApi } from '../features/checkout/api/transactionsApi';
+import transactionReducer from '../features/checkout/transactionSlice';
 import { createProductsApi } from '../features/products/api/productsApi';
 import productsReducer from '../features/products/productsSlice';
 import { env } from '../shared/config/env';
@@ -28,11 +30,13 @@ const rootReducer = combineReducers({
   checkout: persistReducer(checkoutPersistConfig, checkoutReducer),
   // Not persisted: stock must always come fresh from the server.
   products: productsReducer,
+  transaction: transactionReducer,
 });
 
 export function makeStore(deps: Partial<ThunkExtra> = {}) {
   const extra: ThunkExtra = {
     productsApi: deps.productsApi ?? createProductsApi(env.apiUrl),
+    transactionsApi: deps.transactionsApi ?? createTransactionsApi(env.apiUrl),
   };
   const store = configureStore({
     reducer: rootReducer,

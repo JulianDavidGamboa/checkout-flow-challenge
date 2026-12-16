@@ -99,6 +99,10 @@ export const HEALTH_RESPONSE_SCHEMA = object({
   status: { type: 'string', example: 'ok' },
 });
 
+export const READY_RESPONSE_SCHEMA = object({
+  status: { type: 'string', example: 'ready' },
+});
+
 export const WEBHOOK_BODY_SCHEMA: SchemaObject = {
   type: 'object',
   description:

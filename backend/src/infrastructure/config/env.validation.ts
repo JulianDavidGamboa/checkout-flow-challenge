@@ -11,6 +11,8 @@ import {
   Min,
   validateSync,
 } from 'class-validator';
+import { LOG_LEVELS } from '../logging/logger.config';
+import type { LogLevel } from '../logging/logger.config';
 import { SSL_MODES } from './database.config';
 import type { SslMode } from './database.config';
 
@@ -19,6 +21,10 @@ const ENVIRONMENTS = ['development', 'test', 'production'] as const;
 export class EnvironmentVariables {
   @IsIn(ENVIRONMENTS)
   NODE_ENV: (typeof ENVIRONMENTS)[number] = 'development';
+
+  /** Minimum level written to the JSON logs. */
+  @IsIn(LOG_LEVELS)
+  LOG_LEVEL: LogLevel = 'info';
 
   @IsInt()
   @Min(1)

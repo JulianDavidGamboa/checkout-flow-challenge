@@ -10,7 +10,8 @@ Money in cents (integers). Swagger served at `/docs`.
 | POST | `/customers` | Upsert customer by email | 201 / 200 | 422 |
 | POST | `/transactions` | Create PENDING transaction (product, qty, customer, delivery) | 201 | 404, 409 stock, 422 |
 | GET | `/transactions/:id` | Read status (used for refresh recovery) | 200 | 404 |
-| POST | `/transactions/:id/pay` | Pay with `{ cardToken, acceptanceToken, installments }` | 200 | 404, 409 not pending, 422, 502 provider |
+| GET | `/payments/acceptance` | Fresh single-use acceptance tokens + document links (call once per payment attempt) | 200 | 502 |
+| POST | `/transactions/:id/pay` | Pay with `{ cardToken, acceptanceToken, personalDataAuthToken, installments }` | 200 | 404, 409 not pending, 422, 502 provider |
 | PATCH | `/transactions/:id/status` | Internal reconcile (provider status → local) — or via webhook only | 200 | 404, 409 |
 | POST | `/webhooks/payment` | Provider event, signature-verified (events secret) | 200 | 401 |
 | GET | `/deliveries/:id` | Delivery of a transaction | 200 | 404 |
@@ -34,7 +35,7 @@ Response: `{ id, reference, status: "PENDING", productId, quantity, currency: "C
 - Strings are trimmed; email is lower-cased so one email maps to one customer.
 - Email RFC-ish, phone Colombian (10 digits, starts with 3) — configurable.
 - `pay` only when status PENDING; repeated call returns the stored result (idempotent, R15).
-- `acceptanceToken`/`cardToken` non-empty; never logged.
+- `acceptanceToken`, `personalDataAuthToken` and `cardToken` non-empty; never logged. Acceptance tokens are single use.
 - Reject unknown body fields (`forbidNonWhitelisted`).
 - Transaction expires if PENDING > N minutes (stock never reserved while pending).
 

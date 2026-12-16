@@ -1,6 +1,14 @@
 import { parseOrigins, validateEnv } from './env.validation';
 
+const paymentEnv = {
+  PAYMENT_API_URL: 'https://provider.test/v1',
+  PAYMENT_PUBLIC_KEY: 'pub_key',
+  PAYMENT_PRIVATE_KEY: 'prv_key',
+  PAYMENT_INTEGRITY_SECRET: 'secret',
+};
+
 const validEnv = {
+  ...paymentEnv,
   NODE_ENV: 'test',
   PORT: '3000',
   DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
@@ -19,6 +27,7 @@ describe('validateEnv', () => {
 
   it('applies defaults for PORT and NODE_ENV', () => {
     const env = validateEnv({
+      ...paymentEnv,
       DATABASE_URL: validEnv.DATABASE_URL,
       CORS_ORIGINS: validEnv.CORS_ORIGINS,
     });
@@ -62,6 +71,7 @@ describe('parseOrigins', () => {
 
 describe('pricing variables', () => {
   const base = {
+    ...paymentEnv,
     DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
     CORS_ORIGINS: 'http://localhost:5173',
   };
@@ -89,6 +99,7 @@ describe('pricing variables', () => {
 
 describe('database variables', () => {
   const base = {
+    ...paymentEnv,
     DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
     CORS_ORIGINS: 'http://localhost:5173',
   };
@@ -114,6 +125,29 @@ describe('database variables', () => {
     );
     expect(() => validateEnv({ ...base, DATABASE_POOL_MAX: '0' })).toThrow(
       /DATABASE_POOL_MAX/,
+    );
+  });
+});
+
+describe('payment provider variables', () => {
+  it('requires the url and every key', () => {
+    for (const key of Object.keys(paymentEnv)) {
+      expect(() => validateEnv({ ...validEnv, [key]: undefined })).toThrow(
+        new RegExp(key),
+      );
+    }
+  });
+
+  it('rejects an invalid url', () => {
+    expect(() =>
+      validateEnv({ ...validEnv, PAYMENT_API_URL: 'not a url' }),
+    ).toThrow(/PAYMENT_API_URL/);
+  });
+
+  it('defaults the timeout and rejects a tiny one', () => {
+    expect(validateEnv(validEnv).PAYMENT_TIMEOUT_MS).toBe(10000);
+    expect(() => validateEnv({ ...validEnv, PAYMENT_TIMEOUT_MS: '5' })).toThrow(
+      /PAYMENT_TIMEOUT_MS/,
     );
   });
 });

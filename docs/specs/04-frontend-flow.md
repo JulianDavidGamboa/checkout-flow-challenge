@@ -11,6 +11,7 @@
 ## Behaviors
 
 - Card form: live Luhn validation, brand detection (VISA `4`, MasterCard `51-55`/`2221-2720`) with logo, expiry MM/YY not past, CVC 3 digits, holder required, inline errors, input masks. Disable Pay while invalid.
+- Summary step: call `GET /payments/acceptance`, show two checkboxes (privacy policy, personal data authorization) linking to each `permalink`; Pay stays disabled until both are checked. Tokens are single use, so refetch them for every attempt (retry after a failure, refresh on the summary step).
 - Pay click: dispatch thunk → `POST /transactions` → tokenize card with provider public key → `POST /transactions/:id/pay` → show loading state, then RESULT.
 - Double-click safe: button disabled while `status === 'loading'`.
 - Persist with redux-persist (whitelist: `checkout.step`, `checkout.delivery`, `checkout.transactionId`). Blacklist anything card-related.

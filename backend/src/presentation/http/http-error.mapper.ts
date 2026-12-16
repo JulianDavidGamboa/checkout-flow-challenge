@@ -12,6 +12,8 @@ const STATUS_BY_CODE: Record<ApplicationErrorCode, HttpStatus> = {
   QUANTITY_LIMIT_EXCEEDED: HttpStatus.UNPROCESSABLE_ENTITY,
   INVALID_QUANTITY: HttpStatus.UNPROCESSABLE_ENTITY,
   INVALID_AMOUNT: HttpStatus.UNPROCESSABLE_ENTITY,
+  PAYMENT_REJECTED: HttpStatus.UNPROCESSABLE_ENTITY,
+  PAYMENT_PROVIDER_UNAVAILABLE: HttpStatus.BAD_GATEWAY,
 };
 
 /** Single place where application errors become HTTP responses. */

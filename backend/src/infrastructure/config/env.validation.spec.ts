@@ -59,3 +59,30 @@ describe('parseOrigins', () => {
     ]);
   });
 });
+
+describe('pricing variables', () => {
+  const base = {
+    DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
+    CORS_ORIGINS: 'http://localhost:5173',
+  };
+
+  it('defaults fees and order limit', () => {
+    const env = validateEnv(base);
+
+    expect(env.BASE_FEE_CENTS).toBe(300000);
+    expect(env.DELIVERY_FEE_CENTS).toBe(800000);
+    expect(env.MAX_ORDER_QUANTITY).toBe(10);
+  });
+
+  it('accepts overrides and rejects negatives or zero limit', () => {
+    expect(validateEnv({ ...base, BASE_FEE_CENTS: '100' }).BASE_FEE_CENTS).toBe(
+      100,
+    );
+    expect(() => validateEnv({ ...base, DELIVERY_FEE_CENTS: '-5' })).toThrow(
+      /DELIVERY_FEE_CENTS/,
+    );
+    expect(() => validateEnv({ ...base, MAX_ORDER_QUANTITY: '0' })).toThrow(
+      /MAX_ORDER_QUANTITY/,
+    );
+  });
+});

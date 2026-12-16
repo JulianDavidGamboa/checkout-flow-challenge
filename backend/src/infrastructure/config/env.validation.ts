@@ -25,6 +25,18 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   DATABASE_URL: string;
 
+  @IsInt()
+  @Min(0)
+  BASE_FEE_CENTS: number = 300000;
+
+  @IsInt()
+  @Min(0)
+  DELIVERY_FEE_CENTS: number = 800000;
+
+  @IsInt()
+  @Min(1)
+  MAX_ORDER_QUANTITY: number = 10;
+
   /** Comma separated list of allowed browser origins. */
   @IsString()
   @IsNotEmpty()

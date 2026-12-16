@@ -12,7 +12,7 @@
 
 - Card form: live Luhn validation, brand detection (VISA `4`, MasterCard `51-55`/`2221-2720`) with logo, expiry MM/YY not past, CVC 3 digits, holder required, inline errors, input masks. Disable Pay while invalid.
 - Summary step: call `GET /payments/acceptance`, show two checkboxes (privacy policy, personal data authorization) linking to each `permalink`; Pay stays disabled until both are checked. Tokens are single use, so refetch them for every attempt (retry after a failure, refresh on the summary step).
-- Pay click: dispatch thunk → `POST /transactions` → tokenize card with provider public key → `POST /transactions/:id/pay` → show loading state, then RESULT.
+- Entering the summary: `POST /transactions` (or `GET` the saved id after a refresh) so the amounts shown are the server's. Pay click: tokenize card with provider public key → `POST /transactions/:id/pay` → show loading state, then RESULT.
 - Double-click safe: button disabled while `status === 'loading'`.
 - Persist with redux-persist (whitelist: `checkout.step`, `checkout.delivery`, `checkout.transactionId`). Blacklist anything card-related.
 - Mobile first at 375×667; modal and backdrop scroll internally, never exceed viewport. Images lazy-loaded, sized, compressed.
@@ -45,3 +45,19 @@ Approved: `4242 4242 4242 4242`. Declined: `4111 1111 1111 1111`. Any future exp
 - Any card number of 13-19 digits passing Luhn is accepted; VISA/MasterCard only drive the logo. A known brand
   needs 16 digits. CVC is exactly 3 digits (as in the spec).
 - Errors show on blur or after the first submit; a failed submit focuses the first invalid field.
+
+## Implementation notes (T2.3)
+
+- **The transaction is created when the summary opens, not on Pay.** The base and delivery fees come from
+  server config and there is no quote endpoint, so the only way to show true amounts is to create the
+  `PENDING` transaction. It reserves no stock and `transactionId` is persisted, so a refresh `GET`s the same
+  transaction instead of creating another (checked in a real browser: 1 POST, then 0 POST and 1 GET).
+  Abandoned `PENDING` rows are covered by the expiry rule in `02-api-contract.md`.
+- `openTransaction` is never aborted (cancelling a POST in flight could orphan an order) and a `condition`
+  drops a second call while one is loading, which is what keeps React StrictMode from creating two.
+- A refresh onto an already settled transaction goes to `RESULT`. A saved id the server no longer knows (404)
+  is replaced by a new transaction; any other read failure is shown, never answered with a duplicate.
+- Errors that retrying cannot fix (`STOCK_INSUFFICIENT`, `QUANTITY_LIMIT_EXCEEDED`, `PRODUCT_NOT_FOUND`) show
+  only "Back to products".
+- The Pay button is rendered but disabled: `SummaryBackdrop` takes an optional `onPay`, which T2.4 wires
+  together with the acceptance checkboxes and tokenization.

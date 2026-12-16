@@ -57,6 +57,18 @@ npm run test:cov                 # unit tests + coverage (threshold: 80%)
 
 The API refuses to start if the environment is invalid.
 
+### Database in AWS (RDS)
+
+- `DATABASE_SSL=verify` with `DATABASE_SSL_CA_PATH` pointing to the RDS CA bundle. Node does not trust
+  the RDS certificate authority by default, so `sslmode=require` in the URL would fail. SSL URL
+  parameters are ignored on purpose: `DATABASE_SSL` is the single switch.
+- Size `DATABASE_POOL_MAX` against the instance limit (instances x pool must stay below RDS
+  `max_connections`).
+- Production migrations: `npm run db:migrate:deploy` (never `migrate dev`). First-time data:
+  `npm run build && npm run db:seed:prod` (compiled seed, no `ts-node` needed).
+- Provide `DATABASE_URL` from a secret store, and keep RDS in a private subnet reachable only from
+  the backend security group.
+
 ### Frontend
 
 ```bash

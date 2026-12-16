@@ -61,12 +61,12 @@ Flux: UI dispatches action → thunk calls API → reducer updates → selectors
 | D3 | Stock is decremented only on APPROVED, atomically (`UPDATE ... WHERE stock >= qty`); stock re-checked at PENDING creation | proposed |
 | D4 | Provider status resolved by polling `GET /transactions/{id}` (bounded) + optional webhook as reconciliation | proposed |
 | D5 | Persist non-sensitive progress (step, delivery form, transactionId, card token metadata) via redux-persist; never PAN/CVC | proposed |
-| D6 | AWS: frontend S3 + CloudFront (HTTPS); backend container on ECS Fargate or EC2 free tier + RDS Postgres | **open** (cost/free-tier check before choosing) |
+| D6 | AWS: frontend S3 + CloudFront (HTTPS); backend container on ECS Fargate or EC2 free tier + RDS Postgres (private subnet, TLS verified with the RDS CA bundle, `migrate deploy` on release) | **open** for the backend host (Lambda would additionally need RDS Proxy for connection pooling) |
 | D7 | Fees: base fee and delivery fee are config values, flat | proposed |
 
 ## Environment variables (a git-ignored `.env.example` could not be created by the tool; keep this table in sync)
 
-Backend: `PORT`, `DATABASE_URL`, `CORS_ORIGINS`, `PAYMENT_API_URL`, `PAYMENT_PUBLIC_KEY`, `PAYMENT_PRIVATE_KEY`,
+Backend: `PORT`, `DATABASE_URL`, `DATABASE_SSL`, `DATABASE_SSL_CA_PATH`, `DATABASE_POOL_MAX`, `CORS_ORIGINS`, `PAYMENT_API_URL`, `PAYMENT_PUBLIC_KEY`, `PAYMENT_PRIVATE_KEY`,
 `PAYMENT_EVENTS_SECRET`, `PAYMENT_INTEGRITY_SECRET`, `BASE_FEE_CENTS`, `DELIVERY_FEE_CENTS`.
 Frontend (Vite): `VITE_API_URL`, `VITE_PAYMENT_API_URL`, `VITE_PAYMENT_PUBLIC_KEY`.
 Sandbox values come from the brief; they must never be committed (public repo).

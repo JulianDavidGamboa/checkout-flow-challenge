@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { useI18n } from '../../../shared/i18n/i18n';
 import { Modal } from '../../../shared/ui/Modal';
 import { ConsentChecks } from '../../payment/components/ConsentChecks';
 import {
@@ -34,6 +35,7 @@ const isFinal = (code: string | null | undefined) => Boolean(code && FINAL_ERROR
 /** Container for step 3: the server's amounts, the two acceptances and the payment itself. */
 export function SummaryStep() {
   const dispatch = useAppDispatch();
+  const { t, failure } = useI18n();
   const transaction = useAppSelector(selectTransaction);
   const status = useAppSelector(selectTransactionStatus);
   const error = useAppSelector(selectTransactionError);
@@ -72,7 +74,7 @@ export function SummaryStep() {
         onPay={() => void dispatch(submitPayment())}
         canPay={canPay}
         paying={paying}
-        error={attempt.error?.message ?? null}
+        error={attempt.error ? failure(attempt.error) : null}
         cardMissing={cardMissing}
         onEnterCard={() => dispatch(editCheckout())}
         consent={
@@ -88,19 +90,19 @@ export function SummaryStep() {
           ) : acceptance.status === 'failed' ? (
             <div className="summary__retry">
               <p className="summary__error" role="alert">
-                {acceptance.error}
+                {failure({ message: acceptance.error ?? '', code: null })}
               </p>
               <button
                 className="btn btn--secondary"
                 type="button"
                 onClick={() => void dispatch(fetchAcceptance())}
               >
-                Try again
+                {t('Try again')}
               </button>
             </div>
           ) : (
             <p className="summary__wait" role="status">
-              Loading the terms…
+              {t('Loading the terms…')}
             </p>
           )
         }
@@ -113,24 +115,24 @@ export function SummaryStep() {
       <div className="summary">
         <header className="summary__header">
           <h2 className="summary__title" id="summary-title">
-            Order summary
+            {t('Order summary')}
           </h2>
         </header>
         <div className="summary__body">
           {error ? (
             <p className="summary__error" role="alert">
-              {error.message}
+              {failure(error)}
             </p>
           ) : (
             <p className="summary__wait" role="status">
-              Preparing your order…
+              {t('Preparing your order…')}
             </p>
           )}
         </div>
         {error && (
           <footer className="summary__footer">
             <button className="btn btn--secondary" type="button" onClick={cancel}>
-              Back to products
+              {t('Back to products')}
             </button>
             {!isFinal(error.code) && (
               <button
@@ -138,7 +140,7 @@ export function SummaryStep() {
                 type="button"
                 onClick={() => void dispatch(openTransaction())}
               >
-                Try again
+                {t('Try again')}
               </button>
             )}
           </footer>

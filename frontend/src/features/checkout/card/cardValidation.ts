@@ -1,3 +1,5 @@
+import type { MessageKey } from '../../../shared/i18n/es';
+
 /**
  * Pure card rules. Nothing here stores or logs a value: callers keep card data in component
  * state only (never Redux, localStorage or logs).
@@ -55,7 +57,7 @@ export function formatExpiry(value: string, options: { deleting?: boolean } = {}
   return digits.length >= 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
 }
 
-export function validateCardNumber(value: string): string | null {
+export function validateCardNumber(value: string): MessageKey | null {
   const pan = onlyDigits(value);
   if (pan.length === 0) return 'Enter the card number';
   const minimum = detectBrand(pan) ? KNOWN_BRAND_PAN_DIGITS : MIN_PAN_DIGITS;
@@ -65,7 +67,7 @@ export function validateCardNumber(value: string): string | null {
 }
 
 /** A card is valid through the last day of its expiry month. */
-export function validateExpiry(value: string, now: Date = new Date()): string | null {
+export function validateExpiry(value: string, now: Date = new Date()): MessageKey | null {
   if (value.trim() === '') return 'Enter the expiry date';
   const match = /^(\d{2})\/(\d{2})$/.exec(value);
   if (!match) return 'Enter the expiry as MM/YY';
@@ -78,13 +80,13 @@ export function validateExpiry(value: string, now: Date = new Date()): string | 
   return null;
 }
 
-export function validateCvc(value: string): string | null {
+export function validateCvc(value: string): MessageKey | null {
   if (value === '') return 'Enter the security code';
   if (!/^\d{3}$/.test(value)) return 'The security code has 3 digits';
   return null;
 }
 
-export function validateHolder(value: string): string | null {
+export function validateHolder(value: string): MessageKey | null {
   const name = value.trim();
   if (name === '') return 'Enter the name on the card';
   if (name.length < 2 || name.length > 50) return 'The name must have 2 to 50 characters';

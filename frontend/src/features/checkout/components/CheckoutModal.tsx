@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { useI18n } from '../../../shared/i18n/i18n';
+import type { MessageKey } from '../../../shared/i18n/es';
 import { Modal } from '../../../shared/ui/Modal';
 import { selectProducts } from '../../products/productsSlice';
 import { BrandLogo } from '../card/BrandLogo';
@@ -28,7 +30,7 @@ interface CardFields {
 }
 
 type FieldName = keyof CardFields | keyof DeliveryDraft;
-type Errors = Partial<Record<FieldName, string>>;
+type Errors = Partial<Record<FieldName, MessageKey>>;
 
 const emptyCard: CardFields = { number: '', expiry: '', cvc: '', holder: '' };
 
@@ -66,6 +68,7 @@ function withoutEmpty(errors: Errors): Errors {
  */
 export function CheckoutModal() {
   const dispatch = useAppDispatch();
+  const { t } = useI18n();
   const productId = useAppSelector((state) => state.checkout.productId);
   const savedDelivery = useAppSelector((state) => state.checkout.delivery);
   const product = useAppSelector(selectProducts).find((item) => item.id === productId);
@@ -77,8 +80,10 @@ export function CheckoutModal() {
   const formRef = useRef<HTMLFormElement>(null);
 
   const allErrors = withoutEmpty({ ...cardErrors(card), ...validateDelivery(delivery) });
-  const visible = (name: FieldName): string | null =>
-    submitted || touched[name] ? (allErrors[name] ?? null) : null;
+  const visible = (name: FieldName): string | null => {
+    const key = submitted || touched[name] ? allErrors[name] : undefined;
+    return key ? t(key) : null;
+  };
   const touch = (name: FieldName) => () => setTouched((current) => ({ ...current, [name]: true }));
 
   const brand = detectBrand(card.number);
@@ -139,16 +144,16 @@ export function CheckoutModal() {
       <form className="checkout" ref={formRef} onSubmit={onSubmit} noValidate>
         <header className="checkout__header">
           <h2 className="checkout__title" id="checkout-title">
-            Card and delivery
+            {t('Card and delivery')}
           </h2>
           {product && <p className="checkout__product">{product.name}</p>}
         </header>
 
         <div className="checkout__body">
           <fieldset className="checkout__group">
-            <legend className="checkout__legend">Card</legend>
+            <legend className="checkout__legend">{t('Card')}</legend>
             <TextField
-              label="Card number"
+              label={t('Card number')}
               name="number"
               value={card.number}
               error={visible('number')}
@@ -163,7 +168,7 @@ export function CheckoutModal() {
             />
             <div className="checkout__row">
               <TextField
-                label="Expiry"
+                label={t('Expiry')}
                 name="expiry"
                 value={card.expiry}
                 error={visible('expiry')}
@@ -177,7 +182,7 @@ export function CheckoutModal() {
                 maxLength={5}
               />
               <TextField
-                label="Security code"
+                label={t('Security code')}
                 name="cvc"
                 value={card.cvc}
                 error={visible('cvc')}
@@ -190,7 +195,7 @@ export function CheckoutModal() {
               />
             </div>
             <TextField
-              label="Name on card"
+              label={t('Name on card')}
               name="holder"
               value={card.holder}
               error={visible('holder')}
@@ -202,9 +207,9 @@ export function CheckoutModal() {
           </fieldset>
 
           <fieldset className="checkout__group">
-            <legend className="checkout__legend">Delivery</legend>
+            <legend className="checkout__legend">{t('Delivery')}</legend>
             <TextField
-              label="Full name"
+              label={t('Full name')}
               name="fullName"
               value={delivery.fullName}
               error={visible('fullName')}
@@ -213,7 +218,7 @@ export function CheckoutModal() {
               autoComplete="name"
             />
             <TextField
-              label="Email"
+              label={t('Email')}
               name="email"
               type="email"
               value={delivery.email}
@@ -223,7 +228,7 @@ export function CheckoutModal() {
               autoComplete="email"
             />
             <TextField
-              label="Phone"
+              label={t('Phone')}
               name="phone"
               type="tel"
               value={delivery.phone}
@@ -235,7 +240,7 @@ export function CheckoutModal() {
               placeholder="3001234567"
             />
             <TextField
-              label="Address"
+              label={t('Address')}
               name="address"
               value={delivery.address}
               error={visible('address')}
@@ -245,7 +250,7 @@ export function CheckoutModal() {
             />
             <div className="checkout__row">
               <TextField
-                label="City"
+                label={t('City')}
                 name="city"
                 value={delivery.city}
                 error={visible('city')}
@@ -254,7 +259,7 @@ export function CheckoutModal() {
                 autoComplete="address-level2"
               />
               <TextField
-                label="Department"
+                label={t('Department')}
                 name="region"
                 value={delivery.region}
                 error={visible('region')}
@@ -264,7 +269,7 @@ export function CheckoutModal() {
               />
             </div>
             <TextField
-              label="Notes (optional)"
+              label={t('Notes (optional)')}
               name="notes"
               value={delivery.notes}
               error={visible('notes')}
@@ -276,10 +281,10 @@ export function CheckoutModal() {
 
         <footer className="checkout__footer">
           <button className="btn btn--secondary" type="button" onClick={close}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button className="btn btn--primary" type="submit">
-            Continue
+            {t('Continue')}
           </button>
         </footer>
       </form>

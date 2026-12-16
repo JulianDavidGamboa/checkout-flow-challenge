@@ -1,8 +1,12 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
 import type { ThunkExtra } from '../../app/extra';
 import { ApiError } from '../../shared/api/http';
+import { toFailure } from '../../shared/api/failure';
+import type { Failure } from '../../shared/api/failure';
 import {
   cancelCheckout,
+  editCheckout,
   resetCheckout,
   showResult,
   startCheckout,
@@ -11,11 +15,8 @@ import {
 import type { CheckoutState } from './checkoutSlice';
 import type { Transaction } from './types';
 
-export interface TransactionFailure {
-  message: string;
-  /** Server error code such as STOCK_INSUFFICIENT, so the screen can word its next step. */
-  code: string | null;
-}
+/** `code` is the server's error code (such as STOCK_INSUFFICIENT) so the screen can word its next step. */
+export type TransactionFailure = Failure;
 
 export interface TransactionState {
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
@@ -91,13 +92,20 @@ export const openTransaction = createAsyncThunk<
 );
 
 function describe(error: unknown): TransactionFailure {
-  return error instanceof ApiError ? { message: error.message, code: error.code } : GENERIC;
+  return toFailure(error, GENERIC);
 }
 
 const transactionSlice = createSlice({
   name: 'transaction',
   initialState,
-  reducers: {},
+  reducers: {
+    /** The server's latest word on this transaction, such as the answer to a payment. */
+    transactionReceived(state, action: PayloadAction<Transaction>) {
+      state.status = 'succeeded';
+      state.data = action.payload;
+      state.error = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(openTransaction.pending, (state) => {
@@ -114,9 +122,12 @@ const transactionSlice = createSlice({
       })
       .addCase(cancelCheckout, () => initialState)
       .addCase(resetCheckout, () => initialState)
+      .addCase(editCheckout, () => initialState)
       .addCase(startCheckout, () => initialState);
   },
 });
+
+export const { transactionReceived } = transactionSlice.actions;
 
 export const selectTransaction = (state: { transaction: TransactionState }) =>
   state.transaction.data;

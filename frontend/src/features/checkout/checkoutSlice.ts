@@ -57,6 +57,11 @@ const checkoutSlice = createSlice({
       state.productId = null;
       state.transactionId = null;
     },
+    /** Back to the card and delivery form, e.g. when a refresh lost the card. A new order is made after. */
+    editCheckout(state) {
+      state.step = 'CARD_DELIVERY';
+      state.transactionId = null;
+    },
     resetCheckout() {
       return initialCheckoutState;
     },
@@ -69,6 +74,7 @@ export const {
   transactionCreated,
   showResult,
   cancelCheckout,
+  editCheckout,
   resetCheckout,
 } = checkoutSlice.actions;
 

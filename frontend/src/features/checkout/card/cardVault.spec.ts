@@ -11,24 +11,19 @@ const card = {
 describe('cardVault', () => {
   afterEach(() => cardVault.clear());
 
-  it('holds the card in memory until it is taken', () => {
+  it('holds the card in memory and lets it be read again for a retry', () => {
     cardVault.put(card);
 
-    expect(cardVault.take()).toEqual(card);
-  });
-
-  it('hands the card over once: a second take finds nothing', () => {
-    cardVault.put(card);
-    cardVault.take();
-
-    expect(cardVault.take()).toBeNull();
+    expect(cardVault.peek()).toEqual(card);
+    expect(cardVault.peek()).toEqual(card);
   });
 
   it('can be cleared', () => {
     cardVault.put(card);
     cardVault.clear();
 
-    expect(cardVault.take()).toBeNull();
+    expect(cardVault.peek()).toBeNull();
+    expect(cardVault.has()).toBe(false);
   });
 
   it('never writes to browser storage', () => {

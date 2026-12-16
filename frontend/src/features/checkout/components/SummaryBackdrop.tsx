@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { formatMoney } from '../../../shared/lib/money';
 import { Modal } from '../../../shared/ui/Modal';
 import type { DeliveryDraft } from '../checkoutSlice';
@@ -12,16 +13,38 @@ interface Props {
   onCancel: () => void;
   /** Starts the payment. Without it the button stays disabled. */
   onPay?: () => void;
+  /** False while something is still missing (consent, tokens) or the order can no longer be paid. */
+  canPay?: boolean;
+  paying?: boolean;
+  /** The reason the last attempt failed. */
+  error?: string | null;
+  /** The two acceptances, rendered above the buttons. */
+  consent?: ReactNode;
+  /** A refresh wipes the card from memory on purpose; the customer must type it again. */
+  cardMissing?: boolean;
+  onEnterCard?: () => void;
 }
 
 /** Presentational: the amounts the server computed, where it goes, and the Pay button. */
-export function SummaryBackdrop({ transaction, productName, delivery, onCancel, onPay }: Props) {
+export function SummaryBackdrop({
+  transaction,
+  productName,
+  delivery,
+  onCancel,
+  onPay,
+  canPay = true,
+  paying = false,
+  error = null,
+  consent,
+  cardMissing = false,
+  onEnterCard,
+}: Props) {
   const { amounts, currency, quantity } = transaction;
   const money = (cents: number) => formatMoney(cents, currency);
   const product = productName ?? 'Product';
 
   return (
-    <Modal titleId="summary-title" variant="sheet" onClose={onCancel}>
+    <Modal titleId="summary-title" variant="sheet" onClose={paying ? noop : onCancel}>
       <div className="summary">
         <header className="summary__header">
           <h2 className="summary__title" id="summary-title">
@@ -47,20 +70,48 @@ export function SummaryBackdrop({ transaction, productName, delivery, onCancel, 
               <p>{`${delivery.address}, ${delivery.city}, ${delivery.region}`}</p>
             </div>
           )}
+
+          {cardMissing ? (
+            <p className="summary__note">
+              For your security we don&apos;t keep your card after the page reloads. Enter it again
+              to pay.
+            </p>
+          ) : (
+            consent
+          )}
+          {error && (
+            <p className="summary__error" role="alert">
+              {error}
+            </p>
+          )}
         </div>
 
         <footer className="summary__footer">
-          <button className="btn btn--secondary" type="button" onClick={onCancel}>
+          <button className="btn btn--secondary" type="button" disabled={paying} onClick={onCancel}>
             Cancel
           </button>
-          <button className="btn btn--primary" type="button" disabled={!onPay} onClick={onPay}>
-            {`Pay ${money(amounts.totalCents)}`}
-          </button>
+          {cardMissing ? (
+            <button className="btn btn--primary" type="button" onClick={onEnterCard}>
+              Enter card again
+            </button>
+          ) : (
+            <button
+              className="btn btn--primary"
+              type="button"
+              disabled={!onPay || !canPay || paying}
+              aria-busy={paying || undefined}
+              onClick={onPay}
+            >
+              {paying ? 'Processing…' : `Pay ${money(amounts.totalCents)}`}
+            </button>
+          )}
         </footer>
       </div>
     </Modal>
   );
 }
+
+const noop = () => {};
 
 function Row({ label, value, total = false }: { label: string; value: string; total?: boolean }) {
   return (

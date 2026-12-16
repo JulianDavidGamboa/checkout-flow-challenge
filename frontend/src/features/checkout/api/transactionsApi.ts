@@ -8,9 +8,18 @@ export interface CreateTransactionInput {
   delivery: { address: string; city: string; region: string; notes: string };
 }
 
+export interface PayInput {
+  cardToken: string;
+  acceptanceToken: string;
+  personalDataAuthToken: string;
+  installments: number;
+}
+
 export interface TransactionsApi {
   create(input: CreateTransactionInput, signal?: AbortSignal): Promise<Transaction>;
   get(id: string, signal?: AbortSignal): Promise<Transaction>;
+  /** Idempotent on the server: repeating it never charges twice. 202 (still pending) is an answer. */
+  pay(id: string, input: PayInput, signal?: AbortSignal): Promise<Transaction>;
 }
 
 const STATUSES: readonly TransactionStatus[] = ['PENDING', 'APPROVED', 'DECLINED', 'ERROR'];
@@ -50,6 +59,16 @@ export function createTransactionsApi(
   return {
     async create(input, signal) {
       return parse(await postJson(`${root}/transactions`, input, fetchFn, signal));
+    },
+    async pay(id, input, signal) {
+      return parse(
+        await postJson(
+          `${root}/transactions/${encodeURIComponent(id)}/pay`,
+          input,
+          fetchFn,
+          signal,
+        ),
+      );
     },
     async get(id, signal) {
       return parse(

@@ -1,7 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { ApiError } from '../../shared/api/http';
 import { FakeProductsApi, makeProduct } from '../../test-support/products';
-import { FakeTransactionsApi } from '../../test-support/transactions';
+import { fakeExtra } from '../../test-support/extra';
 import productsReducer, {
   fetchProducts,
   selectProducts,
@@ -14,7 +14,7 @@ function setup(api = new FakeProductsApi()) {
     reducer: { products: productsReducer },
     middleware: (getDefault) =>
       getDefault({
-        thunk: { extraArgument: { productsApi: api, transactionsApi: new FakeTransactionsApi() } },
+        thunk: { extraArgument: { ...fakeExtra(), productsApi: api } },
       }),
   });
   return { store, api };

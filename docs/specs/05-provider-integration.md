@@ -14,8 +14,11 @@ Base URL comes from `PAYMENT_API_URL`; keys only from env.
    - The old `GET /merchants/:key` form is deprecated; do not use it.
 2. **Card token** — `POST /tokens/cards`, `Authorization: Bearer <public key>`, **from the browser**.
    Simple body: `{ number, cvc, exp_month: "08", exp_year: "30", card_holder }` → `201 data.id` (card token).
-   An encrypted variant (JWE, `GET /tokens/keys/tokenization`) is the provider's default recommendation;
-   decide in T2.4 whether to use it. In sandbox only the test cards below are accepted (422 otherwise).
+   An encrypted variant (JWE, `GET /tokens/keys/tokenization`) is the provider's default recommendation.
+   **Decision (T2.4): simple tokenization.** The browser already sends the card straight to the provider over
+   TLS with the public key, so our backend never sees it either way; JWE would add a crypto dependency and a
+   key fetch without changing who can read the card. Revisit if the provider makes JWE mandatory.
+   In sandbox only the test cards below are accepted (422 otherwise).
 3. **Create transaction** — `POST /transactions`, `Authorization: Bearer <private key>` (backend only).
    Body: `acceptance_token`, `accept_personal_auth`, `amount_in_cents`, `currency: "COP"`, `customer_email`,
    `reference` (unique), `signature`, `payment_method: { type: "CARD", token, installments }`.

@@ -86,3 +86,34 @@ describe('pricing variables', () => {
     );
   });
 });
+
+describe('database variables', () => {
+  const base = {
+    DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
+    CORS_ORIGINS: 'http://localhost:5173',
+  };
+
+  it('defaults to no SSL and a pool of 10', () => {
+    const env = validateEnv(base);
+
+    expect(env.DATABASE_SSL).toBe('disable');
+    expect(env.DATABASE_POOL_MAX).toBe(10);
+  });
+
+  it('accepts verify with a CA path and rejects unknown modes', () => {
+    const env = validateEnv({
+      ...base,
+      DATABASE_SSL: 'verify',
+      DATABASE_SSL_CA_PATH: '/c.pem',
+    });
+
+    expect(env.DATABASE_SSL).toBe('verify');
+    expect(env.DATABASE_SSL_CA_PATH).toBe('/c.pem');
+    expect(() => validateEnv({ ...base, DATABASE_SSL: 'on' })).toThrow(
+      /DATABASE_SSL/,
+    );
+    expect(() => validateEnv({ ...base, DATABASE_POOL_MAX: '0' })).toThrow(
+      /DATABASE_POOL_MAX/,
+    );
+  });
+});

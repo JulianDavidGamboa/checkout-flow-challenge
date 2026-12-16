@@ -4,11 +4,14 @@ import {
   IsIn,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Max,
   Min,
   validateSync,
 } from 'class-validator';
+import { SSL_MODES } from './database.config';
+import type { SslMode } from './database.config';
 
 const ENVIRONMENTS = ['development', 'test', 'production'] as const;
 
@@ -24,6 +27,17 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   DATABASE_URL: string;
+
+  @IsIn(SSL_MODES)
+  DATABASE_SSL: SslMode = 'disable';
+
+  @IsOptional()
+  @IsString()
+  DATABASE_SSL_CA_PATH?: string;
+
+  @IsInt()
+  @Min(1)
+  DATABASE_POOL_MAX: number = 10;
 
   @IsInt()
   @Min(0)

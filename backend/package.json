@@ -20,7 +20,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:seed:prod": "node dist/infrastructure/prisma/seed.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -83,7 +85,8 @@
       "!**/index.ts",
       "!**/generated/**",
       "!test-support/**",
-      "!infrastructure/prisma/prisma.service.ts"
+      "!infrastructure/prisma/prisma.service.ts",
+      "!infrastructure/prisma/seed.ts"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",

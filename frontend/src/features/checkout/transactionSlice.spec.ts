@@ -11,6 +11,7 @@ import {
 } from './checkoutSlice';
 import {
   openTransaction,
+  refreshTransaction,
   selectTransaction,
   selectTransactionError,
   selectTransactionStatus,
@@ -215,6 +216,73 @@ describe('transactionSlice', () => {
 
       expect(store.getState().checkout.transactionId).toBeNull();
       expect(selectTransaction(store.getState())).toBeNull();
+    });
+  });
+
+  describe('refreshTransaction', () => {
+    it('reads the saved transaction again and keeps the answer', async () => {
+      const { store, api } = setup();
+      store.dispatch(transactionCreated('tx-7'));
+      api.getOutcomes.push(makeTransaction({ id: 'tx-7', status: 'APPROVED' }));
+
+      await store.dispatch(refreshTransaction());
+
+      expect(api.fetched).toEqual(['tx-7']);
+      expect(selectTransaction(store.getState())?.status).toBe('APPROVED');
+      expect(selectTransactionStatus(store.getState())).toBe('succeeded');
+    });
+
+    it('keeps what it already showed while it asks again', async () => {
+      const { store, api } = setup();
+      store.dispatch(transactionCreated('tx-7'));
+      api.getOutcomes.push(makeTransaction({ id: 'tx-7', status: 'PENDING' }));
+      await store.dispatch(refreshTransaction());
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const originalGet = api.get.bind(api);
+      api.get = async (id: string) => {
+        await gate;
+        return originalGet(id);
+      };
+
+      const next = store.dispatch(refreshTransaction());
+
+      expect(selectTransactionStatus(store.getState())).toBe('loading');
+      expect(selectTransaction(store.getState())?.status).toBe('PENDING');
+      release();
+      await next;
+    });
+
+    it('reports a failure and keeps the last known transaction', async () => {
+      const { store, api } = setup();
+      store.dispatch(transactionCreated('tx-7'));
+      api.getOutcomes.push(makeTransaction({ id: 'tx-7', status: 'PENDING' }));
+      await store.dispatch(refreshTransaction());
+      api.getOutcomes.length = 0;
+      api.getOutcomes.push(new ApiError(0, 'Could not reach the server.'));
+
+      await store.dispatch(refreshTransaction());
+
+      expect(selectTransactionStatus(store.getState())).toBe('failed');
+      expect(selectTransactionError(store.getState())?.message).toBe('Could not reach the server.');
+      expect(selectTransaction(store.getState())?.status).toBe('PENDING');
+    });
+
+    it('does nothing without a saved transaction, and not twice at once', async () => {
+      const { store, api } = setup();
+
+      await store.dispatch(refreshTransaction());
+      expect(api.fetched).toHaveLength(0);
+
+      store.dispatch(transactionCreated('tx-7'));
+      api.getOutcomes.push(makeTransaction({ id: 'tx-7' }));
+      await Promise.all([
+        store.dispatch(refreshTransaction()),
+        store.dispatch(refreshTransaction()),
+      ]);
+      expect(api.fetched).toHaveLength(1);
     });
   });
 });

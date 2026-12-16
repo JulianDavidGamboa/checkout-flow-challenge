@@ -1,9 +1,9 @@
 import { useAppSelector } from './app/hooks';
 import { CheckoutModal } from './features/checkout/components/CheckoutModal';
 import { SummaryStep } from './features/checkout/components/SummaryStep';
-import { CheckoutPlaceholder } from './features/checkout/CheckoutPlaceholder';
 import { selectCheckoutStep } from './features/checkout/checkoutSlice';
 import { ProductsPage } from './features/products/ProductsPage';
+import { ResultStep } from './features/result/ResultStep';
 
 function App() {
   const step = useAppSelector(selectCheckoutStep);
@@ -12,7 +12,7 @@ function App() {
   if (step === 'RESULT') {
     return (
       <main>
-        <CheckoutPlaceholder />
+        <ResultStep />
       </main>
     );
   }

@@ -1,7 +1,7 @@
 # 02 — API contract (draft)
 
 Base path `/api/v1`. JSON. Business errors: `{ "code": "STOCK_INSUFFICIENT", "message": "..." }`. Validation errors (422) use `{ message: string[], error, statusCode }`.
-Money in cents (integers). Swagger served at `/docs`.
+Money in cents (integers). Swagger UI at `/docs`, OpenAPI JSON at `/docs-json` (importable into Postman). Request schemas come from the DTOs through the Nest Swagger build plugin; response schemas live in `swagger-schemas.ts` and a test fails if a presenter drifts from them.
 
 | Method | Path | Purpose | Success | Errors |
 |--------|------|---------|---------|--------|

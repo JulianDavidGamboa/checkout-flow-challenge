@@ -124,6 +124,11 @@ Base path `/api/v1`. Swagger link is added with the API hardening task.
 | POST   | `/webhooks/payment`     | Provider event. Signature-verified; always 200 for a valid event, 401 bad signature, 422 malformed                              |
 | POST   | `/transactions/:id/pay` | Charge a card token. Idempotent. 200 final status, 202 still `PENDING`, 409 no stock, 422 provider rejection, 502 provider down |
 
+## API documentation
+
+With the API running: interactive Swagger UI at `http://localhost:3000/docs` and the raw OpenAPI document at
+`http://localhost:3000/docs-json` (import that URL into Postman or Insomnia to get a ready collection).
+
 ## Test coverage
 
 | Package  | Statements | Branches | Functions | Lines |

@@ -4,7 +4,7 @@ Each task = one feature branch + PR. Tick only after `/verify-task` passes. Spec
 
 ## Phase 0 — Foundations
 - [x] T0.1 `chore/repo-setup` — git init (repo name WITHOUT the provider's brand), monorepo folders, lint/prettier, README skeleton. (R24, R25)
-- [ ] T0.2 `chore/backend-scaffold` — Nest + Prisma + docker-compose Postgres + Jest + helmet/CORS/validation pipe. (R14, R17)
+- [x] T0.2 `chore/backend-scaffold` — Nest + Prisma + docker-compose Postgres + Jest + helmet/CORS/validation pipe. (R14, R17)
 - [ ] T0.3 `chore/frontend-scaffold` — Vite React TS + Redux Toolkit + redux-persist + Jest/Testing Library. (R19)
 
 ## Phase 1 — Backend

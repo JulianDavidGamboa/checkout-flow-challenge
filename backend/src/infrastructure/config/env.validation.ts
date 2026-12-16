@@ -1,0 +1,54 @@
+import 'reflect-metadata';
+import { plainToInstance } from 'class-transformer';
+import {
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsString,
+  Max,
+  Min,
+  validateSync,
+} from 'class-validator';
+
+const ENVIRONMENTS = ['development', 'test', 'production'] as const;
+
+export class EnvironmentVariables {
+  @IsIn(ENVIRONMENTS)
+  NODE_ENV: (typeof ENVIRONMENTS)[number] = 'development';
+
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  PORT: number = 3000;
+
+  @IsString()
+  @IsNotEmpty()
+  DATABASE_URL: string;
+
+  /** Comma separated list of allowed browser origins. */
+  @IsString()
+  @IsNotEmpty()
+  CORS_ORIGINS: string;
+}
+
+export function validateEnv(
+  config: Record<string, unknown>,
+): EnvironmentVariables {
+  const instance = plainToInstance(EnvironmentVariables, config, {
+    enableImplicitConversion: true,
+  });
+  const errors = validateSync(instance, { skipMissingProperties: false });
+
+  if (errors.length > 0) {
+    const fields = errors.map((error) => error.property).join(', ');
+    throw new Error(`Invalid environment configuration: ${fields}`);
+  }
+  return instance;
+}
+
+export function parseOrigins(raw: string): string[] {
+  return raw
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter((origin) => origin.length > 0);
+}

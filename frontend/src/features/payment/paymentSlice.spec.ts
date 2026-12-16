@@ -98,6 +98,18 @@ describe('paymentSlice', () => {
       expect(selectAcceptance(store.getState()).tokens?.acceptanceToken.token).toBe('acc_9');
     });
 
+    it('words an unexpected failure to load, without leaking its details', async () => {
+      const { store, acceptance } = await setup({ accepted: false });
+      acceptance.outcomes.push(new TypeError('Failed to fetch https://internal.example/secret'));
+
+      await store.dispatch(fetchAcceptance());
+
+      expect(selectAcceptance(store.getState())).toMatchObject({
+        status: 'failed',
+        error: 'Could not load the terms to accept.',
+      });
+    });
+
     it('records each acceptance on its own', async () => {
       const { store } = await setup({ accepted: false });
 
@@ -266,6 +278,22 @@ describe('paymentSlice', () => {
         message: 'Something went wrong with the payment. Try again: you will not be charged twice.',
         code: null,
       });
+    });
+  });
+
+  describe('when the card token call breaks in an unexpected way', () => {
+    it('shows a generic message, pays nothing and keeps the card', async () => {
+      const { store, cardTokens, transactions } = await setup();
+      cardTokens.outcomes.push(new TypeError('Failed to fetch'));
+
+      await store.dispatch(submitPayment());
+
+      expect(selectAttempt(store.getState())).toMatchObject({
+        status: 'failed',
+        error: { message: expect.stringMatching(/something went wrong/i) },
+      });
+      expect(transactions.paid).toHaveLength(0);
+      expect(cardVault.has()).toBe(true);
     });
   });
 

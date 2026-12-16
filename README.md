@@ -1,5 +1,6 @@
 # Checkout Flow Challenge
 
+[![CI](https://github.com/JulianDavidGamboa/checkout-flow-challenge/actions/workflows/ci.yml/badge.svg)](https://github.com/JulianDavidGamboa/checkout-flow-challenge/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
 ![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-state-764abc?logo=redux&logoColor=white)
 ![NestJS](https://img.shields.io/badge/NestJS-11-e0234e?logo=nestjs&logoColor=white)
@@ -19,7 +20,7 @@ Card-payment checkout in 5 steps: product → card & delivery → summary → re
 React + Redux frontend, NestJS (hexagonal, ROP) backend, PostgreSQL. Payments run against the
 provider's sandbox only.
 
-> Work in progress: the deployment tasks (CI and the live URLs) are still open. See the checklist right below.
+> Work in progress: only the live URLs are still open (they need the first real deployment). See the checklist right below.
 
 ## Evaluation checklist
 
@@ -33,7 +34,7 @@ Where to verify each point of the evaluation rubric, in a couple of minutes. Sta
 | Full checkout onboarding            | Done        | Product → card & delivery (modal) → summary (backdrop) → result → product with updated stock. Card validation (Luhn, expiry, CVC), Visa/Mastercard logo detection, fees computed server-side. Frontend tests drive each screen.                                                                                                                   |
 | API working correctly               | Done        | 9 endpoints with DTO validation and correct status codes (table below), idempotent payment, webhook signature check. Swagger at `/docs`. `backend/test/integration` proves the SQL guarantees against a real PostgreSQL.                                                                                                                          |
 | Unit tests above 80 % coverage      | Done        | Backend 98.40 % / frontend 98.55 % statements (see _Test coverage_). Jest enforces the 80 % threshold on every metric.                                                                                                                                                                                                                            |
-| App and API deployed in the cloud   | **Pending** | Docker images (see _Docker_) and the AWS infrastructure as code (`infra/`, see its README) are done; the pipeline (T3.3) and the live URLs come next. The live demo links above are filled in when they land.                                                                                                                                     |
+| App and API deployed in the cloud   | **Pending** | Docker images (see _Docker_) and the AWS infrastructure as code (`infra/`, see its README) are done; the CI/CD pipeline (`.github/workflows`) is done. The live URLs are filled in after the first deployment. The live demo links above are filled in when they land.                                                                            |
 | Resilience on refresh               | Done        | Step, delivery draft and transaction id survive a refresh (`redux-persist` whitelist). A refresh on the result step re-reads the transaction from the API. Card data is never persisted.                                                                                                                                                          |
 | OWASP, security headers (bonus)     | Partial     | Reviewed against the Top 10 (_Security review_), 3 findings fixed, checked on every push. `helmet`, CORS allowlist, rate limiting, DTO whitelist with `forbidNonWhitelisted`, secrets only in env, card data never reaches the backend. HTTPS, HSTS and CSP for the static site are defined in `infra/frontend.tf` and take effect once deployed. |
 | Responsive (bonus)                  | Partial     | Mobile first, flexbox and grid, verified at 375×667 and 1440×900. Cross-browser testing is not done yet.                                                                                                                                                                                                                                          |
@@ -310,7 +311,7 @@ dangerous sinks and secrets, and a runtime check of the built API. Full report: 
 "Partial" means the control exists but part of it depends on the cloud deployment or has a documented limitation. This
 is a self-review, not a penetration test or a certification.
 
-**Checked on every push.** `scripts/owasp-check.sh` proves 24 machine-checkable guardrails (no unsafe SQL or DOM sinks,
+**Checked on every push.** `scripts/owasp-check.sh` proves 26 machine-checkable guardrails (no unsafe SQL or DOM sinks,
 helmet and rate limiting present, constant-time checksum, no card data in storage, no committed secrets, no
 vulnerable dependency beyond the accepted one, no provider brand name). It runs automatically on `git push` through a
 Claude Code hook and a git hook (`git config core.hooksPath .githooks`), and the `owasp-check` skill

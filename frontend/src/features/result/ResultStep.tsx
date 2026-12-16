@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { useI18n } from '../../shared/i18n/i18n';
 import { cardVault } from '../checkout/card/cardVault';
 import { editCheckout, resetCheckout } from '../checkout/checkoutSlice';
 import {
@@ -18,6 +19,7 @@ const REDIRECT_AFTER_S = 10;
 /** Container for step 4: shows the outcome, confirms a pending payment and leads back to the products. */
 export function ResultStep() {
   const dispatch = useAppDispatch();
+  const { t, failure } = useI18n();
   const transaction = useAppSelector(selectTransaction);
   const status = useAppSelector(selectTransactionStatus);
   const error = useAppSelector(selectTransactionError);
@@ -79,9 +81,9 @@ export function ResultStep() {
       <div className="wrap">
         {status === 'failed' ? (
           <section className="result result--bad">
-            <h1 className="result__title">We could not load your order</h1>
+            <h1 className="result__title">{t('We could not load your order')}</h1>
             <p className="result__lead" role="alert">
-              {error?.message}
+              {error ? failure(error) : ''}
             </p>
             <div className="result__actions">
               {error?.code !== 'TRANSACTION_NOT_FOUND' && (
@@ -90,17 +92,17 @@ export function ResultStep() {
                   type="button"
                   onClick={() => void dispatch(refreshTransaction())}
                 >
-                  Try again
+                  {t('Try again')}
                 </button>
               )}
               <button className="btn btn--secondary" type="button" onClick={back}>
-                Back to products
+                {t('Back to products')}
               </button>
             </div>
           </section>
         ) : (
           <p className="result__loading" role="status">
-            Loading your order…
+            {t('Loading your order…')}
           </p>
         )}
       </div>

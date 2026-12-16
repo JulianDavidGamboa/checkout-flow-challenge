@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '../../../shared/i18n/i18n';
 import { formatMoney } from '../../../shared/lib/money';
 import { Modal } from '../../../shared/ui/Modal';
 import type { DeliveryDraft } from '../checkoutSlice';
@@ -39,16 +40,17 @@ export function SummaryBackdrop({
   cardMissing = false,
   onEnterCard,
 }: Props) {
+  const { t } = useI18n();
   const { amounts, currency, quantity } = transaction;
   const money = (cents: number) => formatMoney(cents, currency);
-  const product = productName ?? 'Product';
+  const product = productName ?? t('Product');
 
   return (
     <Modal titleId="summary-title" variant="sheet" onClose={paying ? noop : onCancel}>
       <div className="summary">
         <header className="summary__header">
           <h2 className="summary__title" id="summary-title">
-            Order summary
+            {t('Order summary')}
           </h2>
         </header>
 
@@ -58,14 +60,14 @@ export function SummaryBackdrop({
               label={quantity > 1 ? `${product} × ${quantity}` : product}
               value={money(amounts.productCents)}
             />
-            <Row label="Base fee" value={money(amounts.baseFeeCents)} />
-            <Row label="Delivery" value={money(amounts.deliveryFeeCents)} />
-            <Row label="Total" value={money(amounts.totalCents)} total />
+            <Row label={t('Base fee')} value={money(amounts.baseFeeCents)} />
+            <Row label={t('Delivery')} value={money(amounts.deliveryFeeCents)} />
+            <Row label={t('Total')} value={money(amounts.totalCents)} total />
           </dl>
 
           {delivery && (
             <div className="summary__place">
-              <p className="summary__kicker">Deliver to</p>
+              <p className="summary__kicker">{t('Deliver to')}</p>
               <p className="summary__strong">{delivery.fullName}</p>
               <p>{`${delivery.address}, ${delivery.city}, ${delivery.region}`}</p>
             </div>
@@ -73,8 +75,9 @@ export function SummaryBackdrop({
 
           {cardMissing ? (
             <p className="summary__note">
-              For your security we don&apos;t keep your card after the page reloads. Enter it again
-              to pay.
+              {t(
+                "For your security we don't keep your card after the page reloads. Enter it again to pay.",
+              )}
             </p>
           ) : (
             consent
@@ -88,11 +91,11 @@ export function SummaryBackdrop({
 
         <footer className="summary__footer">
           <button className="btn btn--secondary" type="button" disabled={paying} onClick={onCancel}>
-            Cancel
+            {t('Cancel')}
           </button>
           {cardMissing ? (
             <button className="btn btn--primary" type="button" onClick={onEnterCard}>
-              Enter card again
+              {t('Enter card again')}
             </button>
           ) : (
             <button
@@ -102,7 +105,7 @@ export function SummaryBackdrop({
               aria-busy={paying || undefined}
               onClick={onPay}
             >
-              {paying ? 'Processing…' : `Pay ${money(amounts.totalCents)}`}
+              {paying ? t('Processing…') : t('Pay {amount}', { amount: money(amounts.totalCents) })}
             </button>
           )}
         </footer>

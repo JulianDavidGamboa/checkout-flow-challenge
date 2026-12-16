@@ -1,3 +1,6 @@
+import { LANGS, useI18n } from '../i18n/i18n';
+import type { Lang } from '../i18n/i18n';
+
 /** The store's own name and mark. Placeholder branding: change here and the whole site follows. */
 export const STORE_NAME = 'Deskhaus';
 
@@ -32,10 +35,44 @@ function Lock() {
   );
 }
 
-/** Static page chrome: nothing here is interactive, so it is safe while a dialog is open. */
-export function StoreHeader() {
+const LANGUAGE_NAMES: Record<Lang, string> = { en: 'English', es: 'Español' };
+
+/** First stop for keyboard and screen reader users: jumps over the header to the page itself. */
+export function SkipLink() {
+  const { t } = useI18n();
   return (
-    <header className="store-header">
+    <a className="skip-link" href="#main">
+      {t('Skip to the main content')}
+    </a>
+  );
+}
+
+/** Each option is named in its own language and tagged with it, so a screen reader pronounces it properly. */
+function LanguageSwitcher() {
+  const { t, lang, setLang } = useI18n();
+  return (
+    <div className="lang-switch" role="group" aria-label={t('Language')}>
+      {LANGS.map((option) => (
+        <button
+          key={option}
+          type="button"
+          lang={option}
+          className="lang-switch__option"
+          aria-pressed={lang === option}
+          onClick={() => setLang(option)}
+        >
+          {LANGUAGE_NAMES[option]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The mark and the secure-payment note are plain text; the language switcher is the only control. */
+export function StoreHeader({ inert = false }: { inert?: boolean }) {
+  const { t } = useI18n();
+  return (
+    <header className="store-header" inert={inert}>
       <div className="store-header__inner">
         <p className="store-header__brand">
           <Mark />
@@ -43,20 +80,22 @@ export function StoreHeader() {
         </p>
         <p className="store-header__secure">
           <Lock />
-          <span>Secure card payment</span>
+          <span>{t('Secure card payment')}</span>
         </p>
+        <LanguageSwitcher />
       </div>
     </header>
   );
 }
 
-export function StoreFooter() {
+export function StoreFooter({ inert = false }: { inert?: boolean }) {
+  const { t } = useI18n();
   return (
-    <footer className="store-footer">
+    <footer className="store-footer" inert={inert}>
       <div className="store-footer__inner">
         <p className="store-footer__brand">{STORE_NAME}</p>
         <p className="store-footer__note">
-          Your card details go straight to the payment provider. We never see or store them.
+          {t('Your card details go straight to the payment provider. We never see or store them.')}
         </p>
       </div>
     </footer>

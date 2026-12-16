@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
+import { useI18n } from '../../shared/i18n/i18n';
 import { startCheckout } from '../checkout/checkoutSlice';
 import { ProductCard } from './components/ProductCard';
 import { ProductSkeleton } from './components/ProductSkeleton';
@@ -14,6 +15,7 @@ import './products.css';
 /** Container: owns loading and the checkout hand-off; the cards only render and report clicks. */
 export function ProductsPage() {
   const dispatch = useAppDispatch();
+  const { t, failure } = useI18n();
   const products = useAppSelector(selectProducts);
   const status = useAppSelector(selectProductsStatus);
   const error = useAppSelector(selectProductsError);
@@ -31,34 +33,34 @@ export function ProductsPage() {
     <>
       <section className="hero" data-enter>
         <div className="hero__inner">
-          <p className="hero__eyebrow">The desk collection</p>
-          <h1 className="hero__title">Desk gear for your setup</h1>
+          <p className="hero__eyebrow">{t('The desk collection')}</p>
+          <h1 className="hero__title">{t('Desk gear for your setup')}</h1>
           <p className="hero__lead">
-            Pick a product and pay by card. Delivery and fees are shown before you confirm.
+            {t('Pick a product and pay by card. Delivery and fees are shown before you confirm.')}
           </p>
           <a className="btn btn--primary btn--inline hero__cta" href="#products">
-            Shop the collection
+            {t('Shop the collection')}
           </a>
           <ul className="hero__points">
-            <li>Pay by card in minutes</li>
-            <li>Delivery fee shown up front</li>
-            <li>Live stock</li>
+            <li>{t('Pay by card in minutes')}</li>
+            <li>{t('Delivery fee shown up front')}</li>
+            <li>{t('Live stock')}</li>
           </ul>
         </div>
       </section>
 
       <div className="wrap products-page" id="products">
-        <h2 className="section-title">All products</h2>
+        <h2 className="section-title">{t('All products')}</h2>
 
         {error && (
           <div className="notice" role="alert">
-            <p className="notice__text">{error}</p>
+            <p className="notice__text">{failure({ message: error, code: null })}</p>
             <button
               className="btn btn--secondary"
               type="button"
               onClick={() => void dispatch(fetchProducts())}
             >
-              Try again
+              {t('Try again')}
             </button>
           </div>
         )}
@@ -66,18 +68,19 @@ export function ProductsPage() {
         {firstLoad && (
           <>
             <p className="visually-hidden" role="status">
-              Loading products
+              {t('Loading products')}
             </p>
             <ProductSkeleton />
           </>
         )}
 
         {hasProducts && (
-          <ul className="product-grid" aria-label="Products">
-            {products.map((product) => (
+          <ul className="product-grid" aria-label={t('Products')}>
+            {products.map((product, index) => (
               <li className="product-grid__item" key={product.id}>
                 <ProductCard
                   product={product}
+                  priority={index === 0}
                   onPay={(productId) => dispatch(startCheckout({ productId, quantity: 1 }))}
                 />
               </li>
@@ -86,7 +89,7 @@ export function ProductsPage() {
         )}
 
         {!hasProducts && status === 'succeeded' && (
-          <p className="empty">No products available right now. Please check back soon.</p>
+          <p className="empty">{t('No products available right now. Please check back soon.')}</p>
         )}
       </div>
     </>

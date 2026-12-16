@@ -1,6 +1,7 @@
+import type { MessageKey } from '../../../shared/i18n/es';
 import type { DeliveryDraft } from '../checkoutSlice';
 
-export type DeliveryErrors = Partial<Record<keyof DeliveryDraft, string>>;
+export type DeliveryErrors = Partial<Record<keyof DeliveryDraft, MessageKey>>;
 
 export const emptyDelivery: DeliveryDraft = {
   fullName: '',
@@ -19,9 +20,9 @@ function lengthRule(
   value: string,
   min: number,
   max: number,
-  required: string,
-  range: string,
-): string | undefined {
+  required: MessageKey,
+  range: MessageKey,
+): MessageKey | undefined {
   const text = value.trim();
   if (text === '') return required;
   if (text.length < min || text.length > max) return range;

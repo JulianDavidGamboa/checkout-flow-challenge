@@ -23,6 +23,7 @@ Where to verify each point of the evaluation rubric, in a couple of minutes. Sta
 | OWASP, security headers (bonus)     | Partial     | `helmet`, CORS allowlist, rate limiting, DTO whitelist with `forbidNonWhitelisted`, secrets only in env, card data never reaches the backend. HTTPS and CSP/HSTS for the static site arrive with the AWS deployment (pending).                   |
 | Responsive (bonus)                  | Partial     | Mobile first, flexbox and grid, verified at 375×667 and 1440×900. Cross-browser testing is not done yet.                                                                                                                                         |
 | CSS skills (bonus)                  | Done        | Plain CSS with design tokens, grid/flex layout, `aspect-ratio`, `inert`, `prefers-reduced-motion`, dark hero and light storefront. No CSS framework.                                                                                             |
+| Observability                       | Done        | JSON access logs with a request id, no PII, and liveness/readiness probes. See _Observability_.                                                                                                                                                  |
 | Clean code (bonus)                  | Done        | TypeScript strict, lint and prettier clean, small files named by role (`*.use-case.ts`, `*.port.ts`, `*.adapter.ts`, `*.controller.ts`, `*.dto.ts`).                                                                                             |
 | Hexagonal, ports & adapters (bonus) | Done        | `backend/src/{domain,application,infrastructure,presentation}`. `domain/` and `application/` import no Nest or ORM code. Ports in `application/ports`, adapters (Prisma, payment provider) in `infrastructure`. Controllers only translate HTTP. |
 | ROP (bonus)                         | Done        | Every use case returns `Result<T, E>` (`backend/src/domain/shared/result.ts`) and chains steps without throwing; controllers map the error to an HTTP status.                                                                                    |
@@ -85,6 +86,7 @@ npm run test:cov                 # unit tests + coverage (threshold: 80%)
 | -------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`             | `postgresql://postgres:postgres@localhost:5432/checkout` | required                                                                                              |
 | `CORS_ORIGINS`             | `http://localhost:5173`                                  | comma separated, required                                                                             |
+| `LOG_LEVEL`                | `info`                                                   | optional: `fatal\|error\|warn\|info\|debug\|trace\|silent`                                            |
 | `PORT`                     | `3000`                                                   | optional                                                                                              |
 | `NODE_ENV`                 | `development`                                            | `development\|test\|production`                                                                       |
 | `TRUST_PROXY_HOPS`         | `1` behind one load balancer                             | optional (default `0`). Makes rate limits per real client; leave `0` when the API is exposed directly |
@@ -198,6 +200,7 @@ Base path `/api/v1`. Swagger link is added with the API hardening task.
 | Method | Path                    | Description                                                                                                                     |
 | ------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | GET    | `/health`               | Liveness                                                                                                                        |
+| GET    | `/health/ready`         | Readiness: 200 when the database answers, 503 otherwise (no error details leaked)                                               |
 | GET    | `/products`             | List products with stock                                                                                                        |
 | GET    | `/products/:id`         | Product detail (404 / 400 on bad id)                                                                                            |
 | POST   | `/customers`            | Upsert customer by email (201 new, 200 existing)                                                                                |
@@ -223,16 +226,37 @@ status never conveyed by colour alone, contrast of at least 6:1, and `prefers-re
 checks every screen in both languages. The app has no audio, video or voice input. Details in
 `docs/specs/04-frontend-flow.md`.
 
+## Observability
+
+- **Structured logs.** One JSON line per request (`pino`): method, path, status, response time and request id. Level by
+  outcome: 5xx `error`, 4xx `warn`, the rest `info`. Set the minimum with `LOG_LEVEL`.
+- **Request id.** Every response carries `X-Request-Id` (also exposed to the browser through CORS). A safe id sent by the
+  caller is reused so one trace can be followed across services; anything else is replaced by a UUID.
+- **No PII in logs.** Query strings, bodies and headers are never logged (only the path), and `Authorization`/`Cookie` are
+  redacted as a second line of defence.
+- **Probes.** `GET /api/v1/health` is liveness (process is up); `GET /api/v1/health/ready` is readiness (database reachable,
+  503 otherwise). Both are skipped in the access log so load-balancer polling does not drown real traffic.
+
+```json
+{
+  "level": 30,
+  "req": { "id": "demo-trace-0001", "method": "GET", "url": "/api/v1/products" },
+  "res": { "statusCode": 200 },
+  "responseTime": 69,
+  "msg": "GET /api/v1/products 200"
+}
+```
+
 ## Test coverage
 
 | Package  | Statements | Branches | Functions | Lines   |
 | -------- | ---------- | -------- | --------- | ------- |
-| backend  | 98.40 %    | 89.34 %  | 98.34 %   | 98.94 % |
+| backend  | 98.24 %    | 89.23 %  | 97.44 %   | 98.71 % |
 | frontend | 98.55 %    | 95.31 %  | 97.72 %   | 99.31 % |
 
-Backend: 276 tests in 34 suites (`cd backend && npm run test:cov`, Jest fails below 80 % on any metric).
+Backend: 307 tests in 38 suites (`cd backend && npm run test:cov`, Jest fails below 80 % on any metric).
 Frontend: 318 tests in 27 suites (`cd frontend && npm run test:cov`, same 80 % threshold).
-Backend measured after T1.6, frontend after the languages and accessibility work.
+Backend measured after the observability work, frontend after the languages and accessibility work.
 
 Not counted in the backend figures: `main.ts`, Nest `*.module.ts` wiring, `PrismaService`, the seed script, the manual
 sandbox smoke script, the generated Prisma client and test helpers.

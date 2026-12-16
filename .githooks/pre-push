@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Same guardrails for pushes made outside Claude Code. Enable once per clone:
+#   git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/scripts/owasp-check.sh"

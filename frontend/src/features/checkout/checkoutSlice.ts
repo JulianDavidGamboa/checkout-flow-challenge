@@ -50,14 +50,25 @@ const checkoutSlice = createSlice({
     showResult(state) {
       state.step = 'RESULT';
     },
+    /** Leaves the checkout before paying. The delivery draft stays so the customer need not retype it. */
+    cancelCheckout(state) {
+      state.step = 'PRODUCT';
+      state.productId = null;
+    },
     resetCheckout() {
       return initialCheckoutState;
     },
   },
 });
 
-export const { startCheckout, saveDelivery, transactionCreated, showResult, resetCheckout } =
-  checkoutSlice.actions;
+export const {
+  startCheckout,
+  saveDelivery,
+  transactionCreated,
+  showResult,
+  cancelCheckout,
+  resetCheckout,
+} = checkoutSlice.actions;
 
 export const selectCheckoutStep = (state: { checkout: CheckoutState }): CheckoutStep =>
   state.checkout.step;

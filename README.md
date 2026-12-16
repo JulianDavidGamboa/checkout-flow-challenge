@@ -57,6 +57,17 @@ npm run test:cov                 # unit tests + coverage (threshold: 80%)
 
 The API refuses to start if the environment is invalid.
 
+### Payment provider (sandbox)
+
+The adapter has been verified against the provider sandbox with the test cards (`4242...` approved,
+`4111...` declined). To re-run that check with your own keys:
+
+```bash
+cd backend && npm run build
+PAYMENT_API_URL=... PAYMENT_PUBLIC_KEY=... PAYMENT_PRIVATE_KEY=... PAYMENT_INTEGRITY_SECRET=... \
+  npm run smoke:payment
+```
+
 ### Database in AWS (RDS)
 
 - `DATABASE_SSL=verify` with `DATABASE_SSL_CA_PATH` pointing to the RDS CA bundle. Node does not trust

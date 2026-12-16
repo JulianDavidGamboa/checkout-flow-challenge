@@ -4,7 +4,9 @@ import { Provider } from 'react-redux';
 import App from './App';
 import { makeStore } from './app/store';
 import { saveDelivery, startCheckout } from './features/checkout/checkoutSlice';
+import { transactionReceived } from './features/checkout/transactionSlice';
 import { emptyDelivery } from './features/checkout/delivery/deliveryValidation';
+import { fakeExtra } from './test-support/extra';
 import { FakeProductsApi, makeProduct } from './test-support/products';
 import { FakeTransactionsApi, makeTransaction } from './test-support/transactions';
 
@@ -14,7 +16,7 @@ function renderApp(prepare: (store: ReturnType<typeof makeStore>['store']) => vo
   api.outcomes.push([makeProduct({ id: 'p-1' })]);
   const transactions = new FakeTransactionsApi();
   transactions.createOutcomes.push(makeTransaction());
-  const { store } = makeStore({ productsApi: api, transactionsApi: transactions });
+  const { store } = makeStore({ ...fakeExtra(), productsApi: api, transactionsApi: transactions });
   prepare(store);
   render(
     <Provider store={store}>
@@ -102,5 +104,15 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: /back to products/i }));
 
     expect(store.getState().checkout.step).toBe('PRODUCT');
+  });
+
+  it('shows the status the server gave once the payment is settled', async () => {
+    renderApp((s) => {
+      s.dispatch(startCheckout({ productId: 'p-1', quantity: 1 }));
+      s.dispatch(transactionReceived(makeTransaction({ status: 'APPROVED' })));
+      s.dispatch({ type: 'checkout/showResult' });
+    });
+
+    expect(screen.getByRole('status')).toHaveTextContent('Status: APPROVED');
   });
 });

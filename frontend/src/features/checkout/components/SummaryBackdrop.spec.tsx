@@ -118,4 +118,46 @@ describe('SummaryBackdrop', () => {
 
     expect(screen.getByRole('dialog')).toHaveClass('modal--sheet');
   });
+
+  describe('payment', () => {
+    it('is disabled while the customer has not finished (canPay false), even with a handler', () => {
+      renderSummary({ onPay: jest.fn(), canPay: false });
+
+      expect(screen.getByRole('button', { name: /^pay/i })).toBeDisabled();
+    });
+
+    it('shows the consent it is given above the buttons', () => {
+      renderSummary({ consent: <p>Accept things</p> });
+
+      expect(screen.getByText('Accept things')).toBeInTheDocument();
+    });
+
+    it('while paying, says so, blocks a second press and cannot be cancelled', async () => {
+      const onPay = jest.fn();
+      const { onCancel } = renderSummary({ onPay, paying: true });
+
+      const button = screen.getByRole('button', { name: /processing/i });
+      expect(button).toBeDisabled();
+      expect(button).toHaveAttribute('aria-busy', 'true');
+      expect(screen.getByRole('button', { name: /cancel/i })).toBeDisabled();
+      await userEvent.keyboard('{Escape}');
+      expect(onCancel).not.toHaveBeenCalled();
+    });
+
+    it('announces an error from the last attempt', () => {
+      renderSummary({ error: 'Provider unavailable' });
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Provider unavailable');
+    });
+
+    it('asks for the card again when it is gone, instead of offering Pay', async () => {
+      const onEnterCard = jest.fn();
+      renderSummary({ cardMissing: true, onEnterCard, onPay: jest.fn() });
+
+      expect(screen.getByText(/we don't keep your card/i)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^pay/i })).not.toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: /enter card again/i }));
+      expect(onEnterCard).toHaveBeenCalledTimes(1);
+    });
+  });
 });

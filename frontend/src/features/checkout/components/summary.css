@@ -126,3 +126,54 @@
 .summary__wait {
   color: var(--muted);
 }
+
+.summary__note {
+  margin-top: 1.25rem;
+  color: var(--muted);
+}
+
+.summary__retry {
+  display: grid;
+  gap: 0.625rem;
+  justify-items: start;
+}
+
+.summary__retry .btn {
+  width: auto;
+}
+
+.summary__body > .summary__error,
+.summary__body > .consent,
+.summary__body > .summary__wait,
+.summary__body > .summary__retry {
+  margin-top: 1rem;
+}
+
+/* Two acceptances: 44px rows so the whole line is a target, not just the box. */
+.consent {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.consent__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.consent__item input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--accent);
+}
+
+.consent__item a {
+  color: var(--accent);
+  text-underline-offset: 0.15em;
+}

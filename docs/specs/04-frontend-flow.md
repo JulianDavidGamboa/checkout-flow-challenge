@@ -21,3 +21,13 @@
 ## Sandbox test cards (verify in provider docs before relying)
 
 Approved: `4242 4242 4242 4242`. Declined: `4111 1111 1111 1111`. Any future expiry, any 3-digit CVC.
+
+## Implementation notes (T2.1)
+
+- Products are fetched on every visit to the product step and are **not persisted**: stock must be fresh.
+  A refresh keeps the previous list on screen (stale-while-revalidate) and shows the error above it.
+- `makeStore(deps)` injects the API clients through the thunk `extraArgument`, so tests use fakes.
+- Persistence uses `shared/storage/webStorage` instead of `redux-persist/lib/storage`: the latter is
+  CommonJS and, under Vite, its default export arrives wrapped (`storage.getItem is not a function`),
+  leaving the app blank behind the `PersistGate`. Jest does not reproduce this; only a real browser does.
+  The adapter also tolerates browsers that block storage.

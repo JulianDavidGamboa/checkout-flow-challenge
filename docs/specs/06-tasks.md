@@ -17,7 +17,7 @@ Each task = one feature branch + PR. Tick only after `/verify-task` passes. Spec
 - [x] T1.7 `test/backend-coverage` — reach > 80 % and record numbers. (R20)
 
 ## Phase 2 — Frontend
-- [ ] T2.1 `feat/product-page` — list, stock, responsive grid, lazy images. (R1, R21)
+- [x] T2.1 `feat/product-page` — list, stock, responsive grid, lazy images. (R1, R21)
 - [ ] T2.2 `feat/card-delivery-modal` — validation, brand logos, masks, a11y. (R2, R3, R4)
 - [ ] T2.3 `feat/summary-backdrop` — amounts, Pay button. (R5)
 - [ ] T2.4 `feat/payment-flow` — tokenize, create tx, pay, loading/error states, double-click guard. (R6-R9)

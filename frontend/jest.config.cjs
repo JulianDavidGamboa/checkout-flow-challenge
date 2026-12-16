@@ -17,6 +17,7 @@ module.exports = {
     '!src/main.tsx',
     '!src/**/*.spec.{ts,tsx}',
     '!src/**/*.d.ts',
+    '!src/test-support/**',
     '!src/shared/config/env.ts',
   ],
   coverageDirectory: 'coverage',

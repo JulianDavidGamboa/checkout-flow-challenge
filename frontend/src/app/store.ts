@@ -9,26 +9,36 @@ import {
   persistReducer,
   persistStore,
 } from 'redux-persist';
-import storage from 'redux-persist/lib/storage';
 import checkoutReducer from '../features/checkout/checkoutSlice';
+import { createProductsApi } from '../features/products/api/productsApi';
+import productsReducer from '../features/products/productsSlice';
+import { env } from '../shared/config/env';
+import { webStorage } from '../shared/storage/webStorage';
+import type { ThunkExtra } from './extra';
 
 // Explicit whitelist: only these keys survive a refresh. Anything card-related must stay out.
 const checkoutPersistConfig = {
   key: 'checkout',
   version: 1,
-  storage,
+  storage: webStorage,
   whitelist: ['step', 'productId', 'quantity', 'delivery', 'transactionId'],
 };
 
 const rootReducer = combineReducers({
   checkout: persistReducer(checkoutPersistConfig, checkoutReducer),
+  // Not persisted: stock must always come fresh from the server.
+  products: productsReducer,
 });
 
-export function makeStore() {
+export function makeStore(deps: Partial<ThunkExtra> = {}) {
+  const extra: ThunkExtra = {
+    productsApi: deps.productsApi ?? createProductsApi(env.apiUrl),
+  };
   const store = configureStore({
     reducer: rootReducer,
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
+        thunk: { extraArgument: extra },
         serializableCheck: {
           ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
         },

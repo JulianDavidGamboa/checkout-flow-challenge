@@ -1,15 +1,12 @@
 import { useAppSelector } from './app/hooks';
+import { CheckoutPlaceholder } from './features/checkout/CheckoutPlaceholder';
 import { selectCheckoutStep } from './features/checkout/checkoutSlice';
+import { ProductsPage } from './features/products/ProductsPage';
 
 function App() {
   const step = useAppSelector(selectCheckoutStep);
 
-  return (
-    <main className="app">
-      <h1>Checkout</h1>
-      <p data-testid="current-step">{step}</p>
-    </main>
-  );
+  return <main>{step === 'PRODUCT' ? <ProductsPage /> : <CheckoutPlaceholder />}</main>;
 }
 
 export default App;

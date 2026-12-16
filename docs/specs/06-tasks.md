@@ -22,7 +22,7 @@ Each task = one feature branch + PR. Tick only after `/verify-task` passes. Spec
 - [x] T2.3 `feat/summary-backdrop` — amounts, Pay button. (R5)
 - [x] T2.4 `feat/payment-flow` — acceptance checkboxes, tokenize, pay (the tx already exists from T2.3), loading/error states, double-click guard. (R6-R9)
 - [x] T2.5 `feat/result-and-persistence` — result screen, redirect, refresh recovery. (R9, R10, R11)
-- [ ] T2.6 `test/frontend-coverage` — reach > 80 %, record numbers. (R20)
+- [x] T2.6 `test/frontend-coverage` — reach > 80 %, record numbers. (R20)
 
 ## Phase 3 — Delivery
 - [ ] T3.1 `chore/docker` — Dockerfiles for backend, frontend build. (R23)

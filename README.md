@@ -134,13 +134,17 @@ With the API running: interactive Swagger UI at `http://localhost:3000/docs` and
 | Package  | Statements | Branches | Functions | Lines   |
 | -------- | ---------- | -------- | --------- | ------- |
 | backend  | 98.40 %    | 89.34 %  | 98.34 %   | 98.94 % |
-| frontend | _TBD_      | _TBD_    | _TBD_     | _TBD_   |
+| frontend | 98.38 %    | 96.12 %  | 97.98 %   | 99.23 % |
 
 Backend: 276 tests in 34 suites (`cd backend && npm run test:cov`, Jest fails below 80 % on any metric).
-Measured on commit `main` after T1.6; the frontend row is filled when its tests land.
+Frontend: 283 tests in 25 suites (`cd frontend && npm run test:cov`, same 80 % threshold).
+Backend measured after T1.6, frontend after T2.6.
 
-Not counted in the figures: `main.ts`, Nest `*.module.ts` wiring, `PrismaService`, the seed script, the manual
+Not counted in the backend figures: `main.ts`, Nest `*.module.ts` wiring, `PrismaService`, the seed script, the manual
 sandbox smoke script, the generated Prisma client and test helpers.
+Not counted in the frontend figures: `main.tsx`, the `import.meta.env` reader (`shared/config/env.ts`), type
+declarations and test helpers. Frontend tests drive the screens through the public interface (Testing Library) with
+the network replaced by fakes; card data is checked to never reach the store or storage.
 
 **Database integration tests.** The unit tests mock Prisma, so they cannot prove the guarantees that live in SQL.
 `npm run test:int` runs `backend/test/integration` against a real PostgreSQL (migrated, `DATABASE_URL` set) and checks

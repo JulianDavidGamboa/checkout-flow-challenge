@@ -55,6 +55,17 @@ export class EnvironmentVariables {
   @IsNotEmpty()
   PAYMENT_INTEGRITY_SECRET: string;
 
+  /** Secret that signs provider events. Distinct from the keys and the integrity secret. */
+  @IsString()
+  @IsNotEmpty()
+  PAYMENT_EVENTS_SECRET: string;
+
+  /** How many reverse proxies (load balancers) sit in front of the API. 0 when exposed directly. */
+  @IsInt()
+  @Min(0)
+  @Max(5)
+  TRUST_PROXY_HOPS: number = 0;
+
   @IsInt()
   @Min(100)
   PAYMENT_TIMEOUT_MS: number = 10000;

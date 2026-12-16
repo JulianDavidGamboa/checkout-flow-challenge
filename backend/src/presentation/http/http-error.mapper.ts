@@ -15,6 +15,8 @@ const STATUS_BY_CODE: Record<ApplicationErrorCode, HttpStatus> = {
   PAYMENT_IN_PROGRESS: HttpStatus.CONFLICT,
   PAYMENT_REJECTED: HttpStatus.UNPROCESSABLE_ENTITY,
   PAYMENT_PROVIDER_UNAVAILABLE: HttpStatus.BAD_GATEWAY,
+  EVENT_SIGNATURE_INVALID: HttpStatus.UNAUTHORIZED,
+  EVENT_MALFORMED: HttpStatus.UNPROCESSABLE_ENTITY,
 };
 
 /** Single place where application errors become HTTP responses. */

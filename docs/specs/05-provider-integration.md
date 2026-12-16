@@ -23,7 +23,11 @@ Base URL comes from `PAYMENT_API_URL`; keys only from env.
 4. **Signature** — `sha256(reference + amount_in_cents + currency + integrity_secret)`, hex, in that order.
 5. **Final status** — `GET /transactions/:id` with the private key (public key / unauthenticated no longer works).
    Sandbox settles in about 2 seconds: `PENDING → APPROVED | DECLINED | ERROR`. `VOIDED` also exists.
-6. Webhook `transaction.updated` is the recommended reconciliation (T1.6).
+6. Webhook `transaction.updated` reconciles transactions the polling window left `PENDING` (T1.6).
+   Checksum: `sha256(values of signature.properties from data + timestamp + events secret)`, uppercase hex; also sent in the
+   `X-Event-Checksum` header. The published example checksum (`3476DDA5...`) does **not** match its own documented inputs
+   (an independent SHA-256 gives `5A18EC5E...`), so it is not used as a test vector. The events secret is different from
+   the keys and the integrity secret. The provider retries up to 3 times in 24 h for any non-200 answer.
 
 ## Sandbox test data
 

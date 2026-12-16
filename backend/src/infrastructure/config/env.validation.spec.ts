@@ -5,6 +5,7 @@ const paymentEnv = {
   PAYMENT_PUBLIC_KEY: 'pub_key',
   PAYMENT_PRIVATE_KEY: 'prv_key',
   PAYMENT_INTEGRITY_SECRET: 'secret',
+  PAYMENT_EVENTS_SECRET: 'events_secret',
 };
 
 const validEnv = {
@@ -166,6 +167,19 @@ describe('payment provider variables', () => {
   ])('rejects an out-of-range %s', (key, value) => {
     expect(() => validateEnv({ ...validEnv, [key]: value })).toThrow(
       new RegExp(key),
+    );
+  });
+
+  it('defaults TRUST_PROXY_HOPS to 0 and bounds it', () => {
+    expect(validateEnv(validEnv).TRUST_PROXY_HOPS).toBe(0);
+    expect(
+      validateEnv({ ...validEnv, TRUST_PROXY_HOPS: '1' }).TRUST_PROXY_HOPS,
+    ).toBe(1);
+    expect(() => validateEnv({ ...validEnv, TRUST_PROXY_HOPS: '-1' })).toThrow(
+      /TRUST_PROXY_HOPS/,
+    );
+    expect(() => validateEnv({ ...validEnv, TRUST_PROXY_HOPS: '9' })).toThrow(
+      /TRUST_PROXY_HOPS/,
     );
   });
 });

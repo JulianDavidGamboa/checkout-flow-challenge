@@ -368,4 +368,19 @@ describe('PrismaTransactionRepository payment operations', () => {
       where: { transactionId: 'tx-1' },
     });
   });
+
+  it('finds a transaction by its reference, or null', async () => {
+    const findUnique = jest
+      .fn()
+      .mockResolvedValueOnce(row)
+      .mockResolvedValueOnce(null);
+    const repo = makeRepoWithTx({ transaction: { findUnique } });
+
+    expect(await repo.findByReference('REF-1')).toMatchObject({
+      id: 'tx-1',
+      reference: 'REF-1',
+    });
+    expect(await repo.findByReference('nope')).toBeNull();
+    expect(findUnique).toHaveBeenCalledWith({ where: { reference: 'REF-1' } });
+  });
 });

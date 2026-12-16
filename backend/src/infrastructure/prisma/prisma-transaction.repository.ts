@@ -85,6 +85,13 @@ export class PrismaTransactionRepository implements TransactionRepository {
     return row ? toDomain(row) : null;
   }
 
+  async findByReference(reference: string): Promise<Transaction | null> {
+    const row = await this.prisma.transaction.findUnique({
+      where: { reference },
+    });
+    return row ? toDomain(row) : null;
+  }
+
   async claimForPayment(id: string, staleAfterMs: number): Promise<boolean> {
     const now = Date.now();
     const { count } = await this.prisma.transaction.updateMany({

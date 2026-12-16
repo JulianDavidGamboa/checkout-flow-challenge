@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsInt,
   IsNotEmpty,
@@ -21,6 +22,7 @@ export class PayTransactionDto {
   @IsNotEmpty()
   personalDataAuthToken: string;
 
+  @ApiPropertyOptional({ default: 1, minimum: 1, maximum: 36 })
   @IsOptional()
   @IsInt()
   @Min(1)

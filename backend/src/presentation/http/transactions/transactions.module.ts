@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CUSTOMER_REPOSITORY } from '../../../application/ports/customer.repository';
 import type { CustomerRepository } from '../../../application/ports/customer.repository';
+import { PAYMENT_EVENT_VERIFIER } from '../../../application/ports/payment-event-verifier';
+import type { PaymentEventVerifier } from '../../../application/ports/payment-event-verifier';
 import { PAYMENT_GATEWAY } from '../../../application/ports/payment-gateway';
 import type { PaymentGateway } from '../../../application/ports/payment-gateway';
 import { PRODUCT_REPOSITORY } from '../../../application/ports/product.repository';
@@ -14,6 +16,7 @@ import { PRICING_CONFIG } from '../../../application/shared/pricing-config';
 import type { PricingConfig } from '../../../application/shared/pricing-config';
 import { CreateTransactionUseCase } from '../../../application/use-cases/create-transaction.use-case';
 import { GetTransactionUseCase } from '../../../application/use-cases/get-transaction.use-case';
+import { HandlePaymentEventUseCase } from '../../../application/use-cases/handle-payment-event.use-case';
 import {
   PAYMENT_SETTINGS,
   PayTransactionUseCase,
@@ -21,18 +24,24 @@ import {
 import type { PaymentSettings } from '../../../application/use-cases/pay-transaction.use-case';
 import { UpsertCustomerUseCase } from '../../../application/use-cases/upsert-customer.use-case';
 import { buildPricingConfig } from '../../../infrastructure/config/pricing.config';
+import { ChecksumEventVerifier } from '../../../infrastructure/payment/event-signature';
 import { PrismaCustomerRepository } from '../../../infrastructure/prisma/prisma-customer.repository';
 import { PrismaProductRepository } from '../../../infrastructure/prisma/prisma-product.repository';
 import { PrismaTransactionRepository } from '../../../infrastructure/prisma/prisma-transaction.repository';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import { CryptoReferenceGenerator } from '../../../infrastructure/reference/crypto-reference.generator';
 import { CustomersController } from '../customers/customers.controller';
+import { WebhooksController } from '../webhooks/webhooks.controller';
 import { PaymentsModule } from '../payments/payments.module';
 import { TransactionsController } from './transactions.controller';
 
 @Module({
   imports: [PaymentsModule],
-  controllers: [TransactionsController, CustomersController],
+  controllers: [
+    TransactionsController,
+    CustomersController,
+    WebhooksController,
+  ],
   providers: [
     PrismaService,
     { provide: PRODUCT_REPOSITORY, useClass: PrismaProductRepository },
@@ -107,6 +116,22 @@ import { TransactionsController } from './transactions.controller';
         PAYMENT_GATEWAY,
         PAYMENT_SETTINGS,
       ],
+    },
+    {
+      provide: PAYMENT_EVENT_VERIFIER,
+      useFactory: (config: ConfigService) =>
+        new ChecksumEventVerifier(
+          config.getOrThrow<string>('PAYMENT_EVENTS_SECRET'),
+        ),
+      inject: [ConfigService],
+    },
+    {
+      provide: HandlePaymentEventUseCase,
+      useFactory: (
+        verifier: PaymentEventVerifier,
+        transactions: TransactionRepository,
+      ) => new HandlePaymentEventUseCase(verifier, transactions),
+      inject: [PAYMENT_EVENT_VERIFIER, TRANSACTION_REPOSITORY],
     },
     {
       provide: GetTransactionUseCase,

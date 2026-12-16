@@ -14,6 +14,7 @@ import type {
 } from '../ports/transaction.repository';
 import { awaitFinalStatus, defaultSleep } from '../services/await-final-status';
 import type { PollOptions, Sleep } from '../services/await-final-status';
+import { settleFromProvider } from '../services/settle-from-provider';
 import {
   applicationError,
   fromGatewayError,
@@ -43,8 +44,6 @@ type Progress =
   | { kind: 'DONE'; outcome: PaymentOutcome };
 
 export const PAYMENT_SETTINGS = Symbol('PaymentSettings');
-
-const STOCK_LOST_REASON = 'STOCK_UNAVAILABLE_AFTER_PAYMENT';
 
 /**
  * Pays an open transaction. Safe to call repeatedly:
@@ -239,32 +238,13 @@ export class PayTransactionUseCase {
     return ok({ transaction: fresh, deliveryId: null });
   }
 
-  private async persistFinal(
+  private persistFinal(
     tx: Transaction,
     provider: ProviderTransaction,
   ): Promise<PaymentOutcome> {
-    if (provider.status === 'APPROVED') {
-      const settlement = await this.transactions.settleApproved(
-        tx.id,
-        provider.status,
-      );
-      if (settlement.kind !== 'STOCK_UNAVAILABLE') {
-        return {
-          transaction: settlement.transaction,
-          deliveryId: settlement.deliveryId,
-        };
-      }
-      // The customer paid but the last unit is gone. Never oversell: record it for manual refund.
-      return this.transactions.settleUnsuccessful(tx.id, {
-        status: 'ERROR',
-        providerStatus: provider.status,
-        failureReason: STOCK_LOST_REASON,
-      });
-    }
-    return this.transactions.settleUnsuccessful(tx.id, {
-      status: provider.status === 'DECLINED' ? 'DECLINED' : 'ERROR',
-      providerStatus: provider.status,
-      failureReason: provider.statusMessage,
+    return settleFromProvider(this.transactions, tx.id, {
+      status: provider.status,
+      message: provider.statusMessage,
     });
   }
 }

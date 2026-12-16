@@ -1,5 +1,6 @@
 import reducer, {
   cancelCheckout,
+  editCheckout,
   initialCheckoutState,
   resetCheckout,
   saveDelivery,
@@ -66,5 +67,20 @@ describe('checkoutSlice', () => {
     expect(state.step).toBe('PRODUCT');
     expect(state.productId).toBeNull();
     expect(state.delivery).toEqual(delivery);
+  });
+
+  it('editCheckout reopens the form with the delivery kept and no transaction', () => {
+    let state = reducer(initialCheckoutState, startCheckout({ productId: 'p-1', quantity: 2 }));
+    state = reducer(state, saveDelivery(delivery));
+    state = reducer(state, transactionCreated('tx-1'));
+    state = reducer(state, editCheckout());
+
+    expect(state).toMatchObject({
+      step: 'CARD_DELIVERY',
+      productId: 'p-1',
+      quantity: 2,
+      delivery,
+      transactionId: null,
+    });
   });
 });

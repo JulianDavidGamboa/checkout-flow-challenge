@@ -76,10 +76,11 @@ export function ProductsPage() {
 
         {hasProducts && (
           <ul className="product-grid" aria-label={t('Products')}>
-            {products.map((product) => (
+            {products.map((product, index) => (
               <li className="product-grid__item" key={product.id}>
                 <ProductCard
                   product={product}
+                  priority={index === 0}
                   onPay={(productId) => dispatch(startCheckout({ productId, quantity: 1 }))}
                 />
               </li>

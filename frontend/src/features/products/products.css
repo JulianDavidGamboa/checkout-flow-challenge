@@ -124,7 +124,8 @@
   color: var(--muted);
 }
 
-.product-card--sold-out .product-card__frame {
+.product-card--sold-out .product-card__img,
+.product-card--sold-out .product-card__fallback {
   opacity: 0.55;
   filter: grayscale(1);
 }

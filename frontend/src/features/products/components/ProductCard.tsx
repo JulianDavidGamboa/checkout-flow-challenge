@@ -8,9 +8,10 @@ import { ProductImage } from './ProductImage';
 interface Props {
   product: Product;
   onPay: (productId: string) => void;
+  priority?: boolean;
 }
 
-export function ProductCard({ product, onPay }: Props) {
+export function ProductCard({ product, onPay, priority = false }: Props) {
   const { t } = useI18n();
   const priceId = useId();
   const soldOut = product.stock <= 0;
@@ -19,7 +20,7 @@ export function ProductCard({ product, onPay }: Props) {
   return (
     <article className={`product-card${soldOut ? ' product-card--sold-out' : ''}`}>
       <div className="product-card__frame">
-        <ProductImage src={product.imageUrl} name={product.name} />
+        <ProductImage src={product.imageUrl} name={product.name} priority={priority} />
         {soldOut && <span className="product-card__badge">{t('Sold out')}</span>}
         {!soldOut && label && product.stock <= LOW_STOCK_AT && (
           <span className="product-card__badge product-card__badge--low">{label}</span>

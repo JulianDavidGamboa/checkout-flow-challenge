@@ -4,9 +4,11 @@ import { initialsOf } from '../productDisplay';
 interface Props {
   src: string;
   name: string;
+  /** The first picture on screen is the LCP: load it right away. */
+  priority?: boolean;
 }
 
-export function ProductImage({ src, name }: Props) {
+export function ProductImage({ src, name, priority = false }: Props) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
@@ -28,7 +30,8 @@ export function ProductImage({ src, name }: Props) {
       alt={name}
       width={640}
       height={480}
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
       onError={() => setFailed(true)}
     />

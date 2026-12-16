@@ -131,10 +131,22 @@ With the API running: interactive Swagger UI at `http://localhost:3000/docs` and
 
 ## Test coverage
 
-| Package  | Statements | Branches | Functions | Lines |
-| -------- | ---------- | -------- | --------- | ----- |
-| backend  | _TBD_      | _TBD_    | _TBD_     | _TBD_ |
-| frontend | _TBD_      | _TBD_    | _TBD_     | _TBD_ |
+| Package  | Statements | Branches | Functions | Lines   |
+| -------- | ---------- | -------- | --------- | ------- |
+| backend  | 98.40 %    | 89.34 %  | 98.34 %   | 98.94 % |
+| frontend | _TBD_      | _TBD_    | _TBD_     | _TBD_   |
+
+Backend: 276 tests in 34 suites (`cd backend && npm run test:cov`, Jest fails below 80 % on any metric).
+Measured on commit `main` after T1.6; the frontend row is filled when its tests land.
+
+Not counted in the figures: `main.ts`, Nest `*.module.ts` wiring, `PrismaService`, the seed script, the manual
+sandbox smoke script, the generated Prisma client and test helpers.
+
+**Database integration tests.** The unit tests mock Prisma, so they cannot prove the guarantees that live in SQL.
+`npm run test:int` runs `backend/test/integration` against a real PostgreSQL (migrated, `DATABASE_URL` set) and checks
+that only one of many concurrent requests wins the payment claim, that two approvals racing for the last unit never
+oversell and the loser rolls back completely, and that a final transaction is never overwritten. It is not part of
+`npm test` because it needs a database; the CI task runs it against a Postgres service.
 
 ## Security notes
 

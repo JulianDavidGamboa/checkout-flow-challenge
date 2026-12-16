@@ -1,0 +1,85 @@
+name: Deploy
+
+# Runs after CI succeeds on main. It does nothing until the AWS_DEPLOY_ROLE_ARN
+# repository variable exists (set it from `terraform output deploy_role_arn`).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.AWS_DEPLOY_ROLE_ARN != '' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Build and push the API image
+        id: ecr
+        run: |
+          registry="${{ vars.ECR_REPOSITORY }}"
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${registry%%/*}"
+          docker build -t "$registry:latest" -t "$registry:${GITHUB_SHA}" backend
+          docker push "$registry:latest"
+          docker push "$registry:${GITHUB_SHA}"
+
+      - name: Release the API (migrate, seed, restart) through SSM
+        run: |
+          id=$(aws ssm send-command \
+            --instance-ids "${{ vars.API_INSTANCE_ID }}" \
+            --document-name AWS-RunShellScript \
+            --parameters 'commands=["/opt/checkout/release.sh"]' \
+            --query Command.CommandId --output text)
+          aws ssm wait command-executed --command-id "$id" --instance-id "${{ vars.API_INSTANCE_ID }}"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build the frontend (API is same-origin under /api/v1)
+        working-directory: frontend
+        env:
+          VITE_API_URL: /api/v1
+          VITE_PAYMENT_API_URL: ${{ vars.PAYMENT_API_URL }}
+          VITE_PAYMENT_PUBLIC_KEY: ${{ vars.PAYMENT_PUBLIC_KEY }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publish the frontend
+        run: |
+          aws s3 sync frontend/dist "s3://${{ vars.WEB_BUCKET }}" --delete \
+            --cache-control "public,max-age=31536000,immutable" --exclude index.html
+          aws s3 cp frontend/dist/index.html "s3://${{ vars.WEB_BUCKET }}/index.html" \
+            --cache-control "no-cache"
+          aws cloudfront create-invalidation --distribution-id "${{ vars.DISTRIBUTION_ID }}" --paths '/*'
+
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors \
+            "${{ vars.SITE_URL }}/api/v1/health/ready"
+          curl --fail --silent --show-error --head "${{ vars.SITE_URL }}/" | grep -i strict-transport-security

@@ -1,5 +1,19 @@
 # Checkout Flow Challenge
 
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-state-764abc?logo=redux&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-11-e0234e?logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169e1?logo=postgresql&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-625_passing-brightgreen?logo=jest&logoColor=white)
+![Backend coverage](https://img.shields.io/badge/backend_coverage-98%25-brightgreen)
+![Frontend coverage](https://img.shields.io/badge/frontend_coverage-98%25-brightgreen)
+![Accessibility](https://img.shields.io/badge/a11y-WCAG_2.2_AA-blue)
+![Languages](https://img.shields.io/badge/i18n-EN_%7C_ES-orange)
+![Hexagonal](https://img.shields.io/badge/architecture-hexagonal-informational)
+![ROP](https://img.shields.io/badge/use_cases-ROP-informational)
+
 Card-payment checkout in 5 steps: product → card & delivery → summary → result → product.
 React + Redux frontend, NestJS (hexagonal, ROP) backend, PostgreSQL. Payments run against the
 provider's sandbox only.

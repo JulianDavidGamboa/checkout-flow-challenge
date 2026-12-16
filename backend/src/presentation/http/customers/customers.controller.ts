@@ -22,7 +22,7 @@ export class CustomersController {
   @Post()
   @ApiOperation({
     summary:
-      'Create a customer, or refresh name and phone when the email exists',
+      'Create a customer, or find the one with this email (existing data is never modified or returned)',
   })
   @ApiResponse({
     status: 201,
@@ -31,7 +31,8 @@ export class CustomersController {
   })
   @ApiResponse({
     status: 200,
-    description: 'Existing customer, updated',
+    description:
+      'Email already known: its id, with the values just sent. Stored data is untouched.',
     schema: CUSTOMER_RESPONSE_SCHEMA,
   })
   @ApiResponse({ status: 422, description: 'Invalid body' })

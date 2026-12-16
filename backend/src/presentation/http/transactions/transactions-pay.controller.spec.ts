@@ -233,6 +233,12 @@ describe('POST /transactions/:id/pay (HTTP)', () => {
     ['missing personal data token', { personalDataAuthToken: undefined }],
     ['installments out of range', { installments: 99 }],
     ['unknown field', { amount: 1 }],
+    ['oversized card token', { cardToken: 'x'.repeat(513) }],
+    ['oversized acceptance token', { acceptanceToken: 'x'.repeat(513) }],
+    [
+      'oversized personal data token',
+      { personalDataAuthToken: 'x'.repeat(513) },
+    ],
   ])(
     'returns 422 for %s without calling the provider',
     async (_name, patch) => {

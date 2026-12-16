@@ -33,40 +33,67 @@ describe('PrismaCustomerRepository', () => {
     });
   });
 
-  it('updates name and phone when the email already exists', async () => {
+  it('never overwrites a stored customer: nobody has proven they own the email', async () => {
     const delegate = {
       findUnique: jest.fn().mockResolvedValue(row),
-      update: jest.fn().mockResolvedValue({ ...row, fullName: 'Ada L.' }),
+      update: jest.fn(),
+      create: jest.fn(),
     };
 
     const result = await makeRepo(delegate).upsertByEmail({
       ...input,
-      fullName: 'Ada L.',
+      fullName: 'Mallory',
+      phone: '3109999999',
     });
 
-    expect(delegate.update).toHaveBeenCalledWith({
-      where: { email: input.email },
-      data: { fullName: 'Ada L.', phone: input.phone },
-    });
+    expect(delegate.update).not.toHaveBeenCalled();
+    expect(delegate.create).not.toHaveBeenCalled();
     expect(result.created).toBe(false);
-    expect(result.customer.fullName).toBe('Ada L.');
+    expect(result.customer.id).toBe('c-1');
   });
 
-  it('recovers from a concurrent insert (unique violation) by updating', async () => {
+  it('does not reveal the stored name or phone to whoever knows the email', async () => {
+    const delegate = {
+      findUnique: jest.fn().mockResolvedValue({
+        ...row,
+        fullName: 'Stored Name',
+        phone: '3001111111',
+      }),
+    };
+
+    const { customer } = await makeRepo(delegate).upsertByEmail({
+      ...input,
+      fullName: 'Mallory',
+      phone: '3109999999',
+    });
+
+    expect(customer).toEqual({
+      id: 'c-1',
+      email: input.email,
+      fullName: 'Mallory',
+      phone: '3109999999',
+    });
+  });
+
+  it('recovers from a concurrent insert (unique violation) without overwriting', async () => {
     const conflict = new Prisma.PrismaClientKnownRequestError('dup', {
       code: 'P2002',
       clientVersion: 'test',
     });
     const delegate = {
-      findUnique: jest.fn().mockResolvedValue(null),
+      findUnique: jest
+        .fn()
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(row),
       create: jest.fn().mockRejectedValue(conflict),
-      update: jest.fn().mockResolvedValue(row),
+      update: jest.fn(),
     };
 
     const result = await makeRepo(delegate).upsertByEmail(input);
 
     expect(result.created).toBe(false);
-    expect(delegate.update).toHaveBeenCalled();
+    expect(result.customer.id).toBe('c-1');
+    expect(delegate.update).not.toHaveBeenCalled();
   });
 
   it('rethrows unexpected database errors', async () => {

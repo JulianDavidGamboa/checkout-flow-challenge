@@ -60,6 +60,8 @@ wfbad=$(grep -L '^permissions:' .github/workflows/*.yml; grep -ln 'pull_request_
 [ -z "$wfbad" ] && pass "workflows declare least-privilege permissions and avoid pull_request_target" || fail "workflow without top-level permissions, or using pull_request_target" "$wfbad"
 grep -q 'refs/heads/main' infra/deploy-role.tf && grep -q 'token.actions.githubusercontent.com:sub' infra/deploy-role.tf \
   && pass "AWS deploy role is limited to this repository's main branch" || fail "infra/deploy-role.tf must pin the OIDC subject to the main branch"
+missing=$(grep -o "img('[a-z0-9-]*')" backend/src/infrastructure/prisma/seed.ts | sed "s/img('\(.*\)')/\1/" | while read -r n; do [ -f "frontend/public/products/$n.webp" ] || echo "frontend/public/products/$n.webp"; done)
+[ -z "$missing" ] && pass "every seeded product photo exists in the frontend" || fail "seeded product photo missing" "$missing"
 tfsecrets=$(git ls-files | grep -E '\.tfvars($|\.json$)|\.tfstate')
 [ -z "$tfsecrets" ] && pass "no Terraform variable or state file is tracked" || fail "tracked Terraform secrets/state" "$tfsecrets"
 tracked=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env\.example$')

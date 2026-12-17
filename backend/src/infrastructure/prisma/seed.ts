@@ -5,7 +5,8 @@ import {
 } from '../config/database.config';
 import { PrismaClient } from './generated/client';
 
-const img = (seed: string) => `https://picsum.photos/seed/${seed}/600/600`;
+// Photos live in frontend/public/products and are served by the same origin as the app.
+const img = (name: string) => `/products/${name}.webp`;
 
 // Prices are COP cents. Includes edge cases: stock 1 (last unit) and stock 0 (sold out).
 const products = [

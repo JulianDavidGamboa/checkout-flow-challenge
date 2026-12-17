@@ -28,7 +28,7 @@ Each task = one feature branch + PR. Tick only after `/verify-task` passes. Spec
 - [x] T3.1 `chore/docker` — Dockerfiles for backend, frontend build. (R23)
 - [x] T3.2 `infra/aws` — IaC: S3 + CloudFront, backend host, RDS, env secrets (decision D6). (R23, R22)
 - [x] T3.3 `chore/ci` — GitHub Actions: lint, test, coverage, deploy. (R25)
-- [ ] T3.4 `docs/readme` — setup, ER diagram, API/Swagger link, coverage results, deployed URLs. (R24, R16)
+- [x] T3.4 `docs/readme` — setup, ER diagram, API/Swagger link, coverage results, deployed URLs. (R24, R16)
 - [ ] T3.5 `chore/final-audit` — Mozilla Observatory, cross-browser, 375×667 check, secret scan, no brand word. (R21, R22)
 
 ## Suggested order

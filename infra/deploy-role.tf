@@ -7,6 +7,12 @@ variable "github_repository" {
   default     = "JulianDavidGamboa/checkout-flow-challenge"
 }
 
+variable "github_subject_prefix" {
+  description = "Prefix of the OIDC subject GitHub issues for this repository. Leave empty for repo:owner/name. Repositories with immutable subjects need repo:owner@ownerId/name@repoId (see infra/README.md)."
+  type        = string
+  default     = ""
+}
+
 variable "create_github_oidc_provider" {
   description = "Set to false if the account already has the GitHub OIDC provider."
   type        = bool
@@ -26,7 +32,8 @@ data "aws_iam_openid_connect_provider" "github" {
 }
 
 locals {
-  github_oidc_arn = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
+  github_subject_prefix = var.github_subject_prefix != "" ? var.github_subject_prefix : "repo:${var.github_repository}"
+  github_oidc_arn       = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
 }
 
 data "aws_iam_policy_document" "deploy_assume" {
@@ -44,7 +51,7 @@ data "aws_iam_policy_document" "deploy_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:refs/heads/main"]
+      values   = ["${local.github_subject_prefix}:ref:refs/heads/main"]
     }
   }
 }
@@ -66,6 +73,8 @@ data "aws_iam_policy_document" "deploy" {
     sid = "EcrPush"
     actions = [
       "ecr:BatchCheckLayerAvailability",
+      "ecr:BatchGetImage",
+      "ecr:GetDownloadUrlForLayer",
       "ecr:InitiateLayerUpload",
       "ecr:UploadLayerPart",
       "ecr:CompleteLayerUpload",

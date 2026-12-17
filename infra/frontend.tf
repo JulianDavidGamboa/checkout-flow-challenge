@@ -173,6 +173,8 @@ resource "aws_cloudfront_distribution" "main" {
 
   viewer_certificate {
     cloudfront_default_certificate = true
-    minimum_protocol_version       = "TLSv1.2_2021"
+    # CloudFront forces TLSv1 as the minimum with its default certificate; TLSv1.2_2021 is only
+    # honoured with a custom domain and an ACM certificate. Plain HTTP is always redirected.
+    minimum_protocol_version = "TLSv1"
   }
 }

@@ -13,15 +13,15 @@ CSP `connect-src` only needs `'self'` plus the payment provider.
 
 ## What it creates
 
-| File                 | Resources                                                                                           |
-| -------------------- | --------------------------------------------------------------------------------------------------- |
-| `frontend.tf`        | Private S3 bucket, CloudFront (HTTP/2+3, TLS 1.2+), response-headers policy (HSTS, CSP, frame, ...) |
-| `backend-host.tf`    | EC2 (Amazon Linux 2023, IMDSv2 only, no SSH, encrypted gp3), instance role (SSM + ECR read)         |
-| `user-data.sh.tftpl` | Installs Docker, fetches the RDS CA bundle, writes `/opt/checkout/release.sh`                       |
-| `database.tf`        | RDS Postgres 16, encrypted, not public, `rds.force_ssl=1`, one backup day                           |
-| `network.tf`         | Security groups: API admits only CloudFront's managed prefix list; DB admits only the API group     |
-| `secrets.tf`         | SSM Parameter Store (SecureString for secrets, free tier). DB password is generated, never typed    |
-| `registry.tf`        | ECR repository (scan on push, keeps the last 5 images)                                              |
+| File                 | Resources                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `frontend.tf`        | Private S3 bucket, CloudFront (HTTP/2+3, HTTP redirected to HTTPS), response-headers policy (HSTS, CSP, frame, ...) |
+| `backend-host.tf`    | EC2 (Amazon Linux 2023, IMDSv2 only, no SSH, encrypted gp3), instance role (SSM + ECR read)                         |
+| `user-data.sh.tftpl` | Installs Docker, fetches the RDS CA bundle, writes `/opt/checkout/release.sh`                                       |
+| `database.tf`        | RDS Postgres 16, encrypted, not public, `rds.force_ssl=1`, one backup day                                           |
+| `network.tf`         | Security groups: API admits only CloudFront's managed prefix list; DB admits only the API group                     |
+| `secrets.tf`         | SSM Parameter Store (SecureString for secrets, free tier). DB password is generated, never typed                    |
+| `registry.tf`        | ECR repository (scan on push, keeps the last 5 images)                                                              |
 
 ## Cost
 
@@ -40,6 +40,8 @@ parameters, CloudFront and S3 within the free allowance. No NAT gateway and no l
   servers, but any CloudFront distribution can reach the origin. Production would add an ALB with ACM or a secret
   origin header checked by the API. The API holds no secret that a caller could not already reach through the
   public distribution.
+- **Default CloudFront certificate.** It keeps TLS 1.0 as the minimum protocol; TLS 1.2 or later needs a custom
+  domain and an ACM certificate, which a demo without a domain does not have.
 - **Single instance, no auto scaling, single-AZ database.** Appropriate for a demo; the README of the project
   documents the production changes.
 - **Local Terraform state** (git-ignored). A team would use an S3 backend with locking.
@@ -85,6 +87,18 @@ written to disk.
 It authenticates with OpenID Connect: `deploy-role.tf` creates a role that only workflows on this repository's
 `main` branch can assume, with permissions limited to this stack's ECR repository, the release command on the
 instance, the bucket and the distribution. No AWS keys are stored in GitHub.
+
+**Immutable subjects.** New repositories issue OIDC tokens whose subject carries numeric ids
+(`repo:owner@ownerId/name@repoId:ref:refs/heads/main`) instead of names. If the deploy fails with
+`Not authorized to perform sts:AssumeRoleWithWebIdentity`, read the prefix GitHub uses and put it in your
+git-ignored `terraform.tfvars`, then `terraform apply` again:
+
+```bash
+gh api repos/<owner>/<name>/actions/oidc/customization/sub -q .sub_claim_prefix
+# github_subject_prefix = "<the value it prints>"
+```
+
+Leave `github_subject_prefix` empty for repositories that still use name-based subjects.
 
 After the first `terraform apply`, add these repository variables (Settings, Secrets and variables, Actions,
 Variables). None of them is a secret, so they are variables, not secrets:

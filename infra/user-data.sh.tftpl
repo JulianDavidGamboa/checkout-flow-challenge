@@ -25,10 +25,12 @@ DB_PASS=$(param database_password)
 DB_HOST=$(param database_host)
 export DATABASE_URL="postgresql://checkout:$${DB_PASS}@$${DB_HOST}:5432/checkout"
 
-# Schema engine and seed: TLS is on, the RDS CA bundle is trusted.
-docker run --rm -e DATABASE_URL="$DATABASE_URL?sslmode=require" -e NODE_EXTRA_CA_CERTS=/certs/rds-ca.pem \
+# Schema engine and seed. The Prisma schema engine takes TLS from the URL; the seed uses the app's
+# own settings (DATABASE_SSL), so it gets the verified-TLS variables instead of the URL parameter.
+docker run --rm -e DATABASE_URL="$DATABASE_URL" \
+  -e DATABASE_SSL=verify -e DATABASE_SSL_CA_PATH=/certs/rds-ca.pem -e NODE_EXTRA_CA_CERTS=/certs/rds-ca.pem \
   -v /opt/checkout/rds-ca.pem:/certs/rds-ca.pem:ro "$IMAGE" \
-  sh -c 'npx prisma migrate deploy && node dist/infrastructure/prisma/seed.js'
+  sh -c 'DATABASE_URL="$DATABASE_URL?sslmode=require" npx prisma migrate deploy && node dist/infrastructure/prisma/seed.js'
 
 docker rm -f api 2>/dev/null || true
 docker run -d --name api --restart unless-stopped -p 80:3000 \

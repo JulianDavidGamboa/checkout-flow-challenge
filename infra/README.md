@@ -15,7 +15,7 @@ CSP `connect-src` only needs `'self'` plus the payment provider.
 
 | File                 | Resources                                                                                           |
 | -------------------- | --------------------------------------------------------------------------------------------------- |
-| `frontend.tf`        | Private S3 bucket, CloudFront (HTTP/2+3, TLS 1.2+), response-headers policy (HSTS, CSP, frame, ...) |
+| `frontend.tf`        | Private S3 bucket, CloudFront (HTTP/2+3, HTTP redirected to HTTPS), response-headers policy (HSTS, CSP, frame, ...) |
 | `backend-host.tf`    | EC2 (Amazon Linux 2023, IMDSv2 only, no SSH, encrypted gp3), instance role (SSM + ECR read)         |
 | `user-data.sh.tftpl` | Installs Docker, fetches the RDS CA bundle, writes `/opt/checkout/release.sh`                       |
 | `database.tf`        | RDS Postgres 16, encrypted, not public, `rds.force_ssl=1`, one backup day                           |
@@ -40,6 +40,8 @@ parameters, CloudFront and S3 within the free allowance. No NAT gateway and no l
   servers, but any CloudFront distribution can reach the origin. Production would add an ALB with ACM or a secret
   origin header checked by the API. The API holds no secret that a caller could not already reach through the
   public distribution.
+- **Default CloudFront certificate.** It keeps TLS 1.0 as the minimum protocol; TLS 1.2 or later needs a custom
+  domain and an ACM certificate, which a demo without a domain does not have.
 - **Single instance, no auto scaling, single-AZ database.** Appropriate for a demo; the README of the project
   documents the production changes.
 - **Local Terraform state** (git-ignored). A team would use an S3 backend with locking.

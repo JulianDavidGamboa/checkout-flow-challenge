@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { makeStore } from '../../app/store';
 import { ApiError } from '../../shared/api/http';
 import { FakeProductsApi, makeProduct } from '../../test-support/products';
+import { I18nProvider } from '../../shared/i18n/I18nProvider';
 import { ProductsPage } from './ProductsPage';
 
 function renderPage(api: FakeProductsApi) {
@@ -113,5 +114,84 @@ describe('ProductsPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Server error');
     expect(screen.getByRole('list', { name: /products/i })).toBeInTheDocument();
+  });
+
+  describe('search and sort', () => {
+    async function ready() {
+      const api = new FakeProductsApi();
+      api.outcomes.push(three());
+      renderPage(api);
+      await screen.findByRole('heading', { name: 'Mechanical Keyboard' });
+      return userEvent.setup();
+    }
+
+    const names = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+
+    it('says how many products are shown', async () => {
+      await ready();
+
+      expect(screen.getByText('Showing 3 products')).toBeInTheDocument();
+    });
+
+    it('narrows the list as the shopper types and updates the count', async () => {
+      const user = await ready();
+
+      await user.type(screen.getByRole('searchbox', { name: /search products/i }), 'webcam');
+
+      expect(screen.getByRole('heading', { name: 'Webcam 1080p' })).toBeInTheDocument();
+      expect(
+        screen.queryByRole('heading', { name: 'Mechanical Keyboard' }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText('Showing 1 product')).toBeInTheDocument();
+    });
+
+    it('says so when nothing matches and lets the shopper clear the search', async () => {
+      const user = await ready();
+
+      await user.type(screen.getByRole('searchbox', { name: /search products/i }), 'refrigerator');
+
+      expect(screen.getByRole('status')).toHaveTextContent('No products match your search.');
+      expect(screen.queryByRole('list', { name: /products/i })).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: /clear search/i }));
+
+      expect(screen.getByRole('heading', { name: 'Mechanical Keyboard' })).toBeInTheDocument();
+      expect(screen.getByRole('searchbox', { name: /search products/i })).toHaveValue('');
+    });
+
+    it('reorders the list by price', async () => {
+      const api = new FakeProductsApi();
+      api.outcomes.push([
+        makeProduct({ id: 'a', name: 'Pricey', priceCents: 30000000 }),
+        makeProduct({ id: 'b', name: 'Cheap', priceCents: 1000000 }),
+      ]);
+      renderPage(api);
+      await screen.findByRole('heading', { name: 'Cheap' });
+      const user = userEvent.setup();
+
+      await user.selectOptions(screen.getByRole('combobox', { name: /sort by/i }), 'price-asc');
+
+      expect(names().filter((n) => n === 'Cheap' || n === 'Pricey')).toEqual(['Cheap', 'Pricey']);
+    });
+
+    it('is offered in Spanish too', async () => {
+      localStorage.clear();
+      localStorage.setItem('lang', 'es');
+      const api = new FakeProductsApi();
+      api.outcomes.push(three());
+      const { store } = makeStore({ productsApi: api });
+      render(
+        <I18nProvider>
+          <Provider store={store}>
+            <ProductsPage />
+          </Provider>
+        </I18nProvider>,
+      );
+
+      expect(
+        await screen.findByRole('searchbox', { name: /buscar productos/i }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('Mostrando 3 productos')).toBeInTheDocument();
+    });
   });
 });

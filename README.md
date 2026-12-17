@@ -31,7 +31,7 @@ Where to verify each point of the evaluation rubric, in a couple of minutes. Sta
 | Images and no out-of-bounds UI      | Done    | Fixed-ratio image frames reserve space (no layout shift), `width`/`height` set, first picture loaded eagerly, the rest lazy, initials fallback if a picture fails. Product photos are 900×900 WebP (7–82 KB each) served from the app's own origin, so there is no third-party image host. Checked at 375×667 with no horizontal overflow.        |
 | Full checkout onboarding            | Done    | Product → card & delivery (modal) → summary (backdrop) → result → product with updated stock. Card validation (Luhn, expiry, CVC), Visa/Mastercard logo detection, fees computed server-side. Frontend tests drive each screen.                                                                                                                   |
 | API working correctly               | Done    | 9 endpoints with DTO validation and correct status codes (table below), idempotent payment, webhook signature check. Swagger at `/docs`. `backend/test/integration` proves the SQL guarantees against a real PostgreSQL.                                                                                                                          |
-| Unit tests above 80 % coverage      | Done    | Backend 98.40 % / frontend 98.55 % statements (see _Test coverage_). Jest enforces the 80 % threshold on every metric.                                                                                                                                                                                                                            |
+| Unit tests above 80 % coverage      | Done    | Backend 98.25 % / frontend 98.62 % statements (see _Test coverage_). Jest enforces the 80 % threshold on every metric.                                                                                                                                                                                                                            |
 | App and API deployed in the cloud   | Done    | Live on AWS behind HTTPS (see _Live demo_). Infrastructure as code in `infra/`, images in _Docker_, and a CI/CD pipeline (see _Continuous integration and delivery_) that deploys on every green `main`.                                                                                                                                          |
 | Resilience on refresh               | Done    | Step, delivery draft and transaction id survive a refresh (`redux-persist` whitelist). A refresh on the result step re-reads the transaction from the API. Card data is never persisted.                                                                                                                                                          |
 | OWASP, security headers (bonus)     | Partial | Reviewed against the Top 10 (_Security review_), 3 findings fixed, checked on every push. `helmet`, CORS allowlist, rate limiting, DTO whitelist with `forbidNonWhitelisted`, secrets only in env, card data never reaches the backend. HTTPS, HSTS and CSP for the static site are defined in `infra/frontend.tf` and take effect once deployed. |
@@ -343,11 +343,11 @@ Claude Code hook and a git hook (`git config core.hooksPath .githooks`), and the
 | Package  | Statements | Branches | Functions | Lines   |
 | -------- | ---------- | -------- | --------- | ------- |
 | backend  | 98.25 %    | 89.04 %  | 97.44 %   | 98.72 % |
-| frontend | 98.55 %    | 95.18 %  | 97.73 %   | 99.31 % |
+| frontend | 98.62 %    | 95.28 %  | 97.88 %   | 99.34 % |
 
 Backend: 311 tests in 38 suites (`cd backend && npm run test:cov`, Jest fails below 80 % on any metric).
-Frontend: 322 tests in 27 suites (`cd frontend && npm run test:cov`, same 80 % threshold).
-Backend measured after the observability work, frontend after the languages and accessibility work.
+Frontend: 338 tests in 28 suites (`cd frontend && npm run test:cov`, same 80 % threshold).
+Both packages were measured on `main` at the time of the final audit (2026-12-16).
 
 Not counted in the backend figures: `main.ts`, Nest `*.module.ts` wiring, `PrismaService`, the seed script, the manual
 sandbox smoke script, the generated Prisma client and test helpers.

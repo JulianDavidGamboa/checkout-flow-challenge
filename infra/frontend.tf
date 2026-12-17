@@ -66,7 +66,7 @@ resource "aws_cloudfront_response_headers_policy" "security" {
     }
     content_security_policy {
       # Same policy as frontend/nginx/default.conf.template; the API is same-origin here.
-      content_security_policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://picsum.photos https://fastly.picsum.photos; connect-src 'self' ${local.payment_origin}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+      content_security_policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${local.payment_origin}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
       override                = true
     }
   }

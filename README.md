@@ -332,7 +332,7 @@ dangerous sinks and secrets, and a runtime check of the built API. Full report: 
 "Partial" means the control exists but part of it depends on the cloud deployment or has a documented limitation. This
 is a self-review, not a penetration test or a certification.
 
-**Checked on every push.** `scripts/owasp-check.sh` proves 26 machine-checkable guardrails (no unsafe SQL or DOM sinks,
+**Checked on every push.** `scripts/owasp-check.sh` proves 27 machine-checkable guardrails (no unsafe SQL or DOM sinks,
 helmet and rate limiting present, constant-time checksum, no card data in storage, no committed secrets, no
 vulnerable dependency beyond the accepted one, no provider brand name). It runs automatically on `git push` through a
 Claude Code hook and a git hook (`git config core.hooksPath .githooks`), and the `owasp-check` skill

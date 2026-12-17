@@ -86,6 +86,18 @@ It authenticates with OpenID Connect: `deploy-role.tf` creates a role that only 
 `main` branch can assume, with permissions limited to this stack's ECR repository, the release command on the
 instance, the bucket and the distribution. No AWS keys are stored in GitHub.
 
+**Immutable subjects.** New repositories issue OIDC tokens whose subject carries numeric ids
+(`repo:owner@ownerId/name@repoId:ref:refs/heads/main`) instead of names. If the deploy fails with
+`Not authorized to perform sts:AssumeRoleWithWebIdentity`, read the prefix GitHub uses and put it in your
+git-ignored `terraform.tfvars`, then `terraform apply` again:
+
+```bash
+gh api repos/<owner>/<name>/actions/oidc/customization/sub -q .sub_claim_prefix
+# github_subject_prefix = "<the value it prints>"
+```
+
+Leave `github_subject_prefix` empty for repositories that still use name-based subjects.
+
 After the first `terraform apply`, add these repository variables (Settings, Secrets and variables, Actions,
 Variables). None of them is a secret, so they are variables, not secrets:
 

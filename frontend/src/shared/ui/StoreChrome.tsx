@@ -97,6 +97,9 @@ export function StoreFooter({ inert = false }: { inert?: boolean }) {
         <p className="store-footer__note">
           {t('Your card details go straight to the payment provider. We never see or store them.')}
         </p>
+        <p className="store-footer__demo">
+          {t('Demo store: payments run in the provider sandbox and no real charge is made.')}
+        </p>
       </div>
     </footer>
   );

@@ -134,6 +134,7 @@ img {
 .store-footer__inner {
   flex-direction: column;
   align-items: flex-start;
+  gap: 0.5rem;
 }
 
 .store-footer__brand {
@@ -147,10 +148,23 @@ img {
   font-size: 0.875rem;
 }
 
+.store-footer__demo {
+  max-width: 34rem;
+  font-size: 0.8125rem;
+  color: #8e96a5;
+}
+
 @media (min-width: 40rem) {
   .store-footer__inner {
-    flex-direction: row;
-    align-items: center;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 0.5rem 2rem;
+    align-items: start;
+  }
+
+  .store-footer__brand {
+    grid-row: span 2;
+    font-size: 1.25rem;
   }
 }
 
@@ -161,9 +175,22 @@ img {
 }
 
 .hero__inner {
+  display: grid;
+  gap: 1.75rem;
+  align-items: center;
   width: min(100% - 2rem, 72rem);
   margin-inline: auto;
-  padding-block: 2.5rem 2.25rem;
+  padding-block: 2rem;
+}
+
+.hero__image {
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  justify-self: center;
+  border-radius: 20px;
 }
 
 .hero__eyebrow {
@@ -177,7 +204,7 @@ img {
 
 .hero__title {
   max-width: 14ch;
-  font-size: clamp(2.25rem, 1.3rem + 5vw, 4.25rem);
+  font-size: clamp(2.25rem, 1.3rem + 4vw, 3.75rem);
   font-weight: 750;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -195,32 +222,51 @@ img {
   text-decoration: none;
 }
 
-.hero__points {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin: 1.75rem 0 0;
-  padding: 1.25rem 0 0;
-  list-style: none;
-  font-size: 0.875rem;
-  color: #aab1be;
-  border-top: 1px solid var(--dark-soft);
-}
-
-.hero__points li::before {
-  content: '';
-  display: inline-block;
-  width: 0.4rem;
-  height: 0.4rem;
-  margin-right: 0.5rem;
-  vertical-align: middle;
-  background: #8f99ff;
-  border-radius: 50%;
+/* The photo only appears where there is room beside the text; on a phone the products come first. */
+.hero__image {
+  display: none;
 }
 
 @media (min-width: 48rem) {
   .hero__inner {
-    padding-block: 4.5rem 3.5rem;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 3rem;
+    padding-block: 3.5rem;
+  }
+
+  .hero__image {
+    display: block;
+    max-width: 26rem;
+    justify-self: end;
+  }
+}
+
+.trust {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem 1rem;
+  width: min(100% - 2rem, 72rem);
+  margin: 0 auto;
+  padding: 1.125rem 0;
+  list-style: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.trust__item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.trust__icon {
+  flex: none;
+  color: var(--accent);
+}
+
+@media (min-width: 56rem) {
+  .trust {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 

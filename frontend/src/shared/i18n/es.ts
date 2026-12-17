@@ -7,6 +7,8 @@ export const es = {
   'Skip to the main content': 'Saltar al contenido principal',
   Language: 'Idioma',
   'Secure card payment': 'Pago seguro con tarjeta',
+  'Demo store: payments run in the provider sandbox and no real charge is made.':
+    'Tienda de demostración: los pagos corren en el entorno de pruebas del proveedor y no se cobra nada real.',
   'Your card details go straight to the payment provider. We never see or store them.':
     'Los datos de tu tarjeta van directo al proveedor de pagos. Nosotros nunca los vemos ni los guardamos.',
 
@@ -37,6 +39,16 @@ export const es = {
   'Last unit': 'Última unidad',
   'Only {n} left': 'Solo quedan {n}',
   '{n} in stock': '{n} en stock',
+  'Search products': 'Buscar productos',
+  'Sort by': 'Ordenar por',
+  Featured: 'Destacados',
+  'Price: low to high': 'Precio: menor a mayor',
+  'Price: high to low': 'Precio: mayor a menor',
+  'Name: A to Z': 'Nombre: A a Z',
+  'Showing {n} products': 'Mostrando {n} productos',
+  'Showing 1 product': 'Mostrando 1 producto',
+  'No products match your search.': 'Ningún producto coincide con tu búsqueda.',
+  'Clear search': 'Borrar búsqueda',
 
   // Card and delivery form
   Card: 'Tarjeta',

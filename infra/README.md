@@ -13,15 +13,15 @@ CSP `connect-src` only needs `'self'` plus the payment provider.
 
 ## What it creates
 
-| File                 | Resources                                                                                           |
-| -------------------- | --------------------------------------------------------------------------------------------------- |
+| File                 | Resources                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `frontend.tf`        | Private S3 bucket, CloudFront (HTTP/2+3, HTTP redirected to HTTPS), response-headers policy (HSTS, CSP, frame, ...) |
-| `backend-host.tf`    | EC2 (Amazon Linux 2023, IMDSv2 only, no SSH, encrypted gp3), instance role (SSM + ECR read)         |
-| `user-data.sh.tftpl` | Installs Docker, fetches the RDS CA bundle, writes `/opt/checkout/release.sh`                       |
-| `database.tf`        | RDS Postgres 16, encrypted, not public, `rds.force_ssl=1`, one backup day                           |
-| `network.tf`         | Security groups: API admits only CloudFront's managed prefix list; DB admits only the API group     |
-| `secrets.tf`         | SSM Parameter Store (SecureString for secrets, free tier). DB password is generated, never typed    |
-| `registry.tf`        | ECR repository (scan on push, keeps the last 5 images)                                              |
+| `backend-host.tf`    | EC2 (Amazon Linux 2023, IMDSv2 only, no SSH, encrypted gp3), instance role (SSM + ECR read)                         |
+| `user-data.sh.tftpl` | Installs Docker, fetches the RDS CA bundle, writes `/opt/checkout/release.sh`                                       |
+| `database.tf`        | RDS Postgres 16, encrypted, not public, `rds.force_ssl=1`, one backup day                                           |
+| `network.tf`         | Security groups: API admits only CloudFront's managed prefix list; DB admits only the API group                     |
+| `secrets.tf`         | SSM Parameter Store (SecureString for secrets, free tier). DB password is generated, never typed                    |
+| `registry.tf`        | ECR repository (scan on push, keeps the last 5 images)                                                              |
 
 ## Cost
 
